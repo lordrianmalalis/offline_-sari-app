@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>StockSense</title>
+<style>
+:root{
+  --bg:#f4f6f5;--card:#fff;--ink:#14231f;--muted:#5d6f69;--line:#dde5e2;
+  --brand:#0f766e;--brand-ink:#fff;--warn:#b45309;--warn-bg:#fef3c7;
+  --bad:#b91c1c;--bad-bg:#fee2e2;--good:#047857;--good-bg:#d1fae5;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1513;--card:#17211e;--ink:#e6efec;--muted:#93a7a0;--line:#26332f;
+  --brand:#2dd4bf;--brand-ink:#04211d;--warn:#fbbf24;--warn-bg:#3a2d0a;--bad:#f87171;--bad-bg:#3b1414;--good:#34d399;--good-bg:#0b3326}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:var(--brand-ink);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(12px + env(safe-area-inset-top))}
+header h1{margin:0;font-size:18px;letter-spacing:.2px;flex:1}
+#net{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.2)}
+#lockBtn{background:rgba(255,255,255,.2);border:0;color:inherit;border-radius:99px;padding:3px 10px;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .v{font-size:21px;font-weight:700}
+.stat .l{font-size:12px;color:var(--muted)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.muted{color:var(--muted);font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:9px 1px 8px;color:var(--muted);font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-width:0}
+nav button .ic{font-size:19px;line-height:1}
+nav button.on{color:var(--brand);font-weight:700}
+nav .badge{position:absolute;top:3px;left:calc(50% + 8px);background:var(--bad);color:#fff;border-radius:99px;font-size:10px;min-width:16px;padding:0 4px;text-align:center}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+.btn:disabled{opacity:.45}
+.btn.alt{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.btn.bad{background:var(--bad-bg);color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.row{display:flex;align-items:center;gap:10px}
+.row.sp{justify-content:space-between}
+.acts{margin-top:8px;flex-wrap:wrap;gap:6px}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .nm{font-weight:600}
+.item .sub,.sub{font-size:12px;color:var(--muted)}
+.menu{cursor:pointer;padding:14px 0}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--good-bg);color:var(--good);white-space:nowrap}
+.pill.low{background:var(--warn-bg);color:var(--warn)}
+.pill.out{background:var(--bad-bg);color:var(--bad)}
+.alert{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600;cursor:pointer}
+.alert.out{background:var(--bad-bg);color:var(--bad)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.step span{min-width:26px;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+dialog{border:0;border-radius:16px;padding:16px;width:min(460px,92vw);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fab{position:fixed;right:16px;bottom:88px;z-index:5;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:13px 18px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:6px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--muted)}
+.bars .b i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--brand);min-height:2px}
+.bars .b i.n{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:90vw;text-align:center}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:64px}
+.tile b{font-size:13px;line-height:1.15;text-align:center}
+.tile span{font-size:12px;color:var(--muted)}
+.tile i{position:absolute;top:-6px;right:-6px;background:var(--brand);color:var(--brand-ink);border-radius:99px;min-width:22px;text-align:center;font-style:normal;font-size:12px;font-weight:700;padding:1px 5px}
+.tile:disabled{opacity:.4}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:12px 0 4px}
+.chk input{width:20px;height:20px;flex:none}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px}
+.seg button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.wal{text-align:center}
+.wal .v{font-size:20px;font-weight:700}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--brand)}
+#scan{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}
+#scan video{flex:1;width:100%;object-fit:cover;min-height:0}
+#scan .frame{position:absolute;left:50%;top:38%;width:76%;max-width:420px;height:130px;transform:translate(-50%,-50%);border:3px solid #2dd4bf;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
+#scan .bar{padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#111;color:#fff;display:flex;gap:10px;align-items:center}
+#scan .bar #smsg{flex:1;font-weight:600}
+#lock{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#lock .box{width:min(340px,100%);text-align:center}
+#lock input{text-align:center;font-size:22px;letter-spacing:6px;margin:14px 0}
+@media print{header,nav,.fab,.btn{display:none!important}body{padding:0}}
+</style>
+</head>
+<body>
+<header><h1>📦 StockSense</h1><button id="lockBtn" class="hide" title="Lock">🔒</button><span id="net">online</span></header>
+<main id="app"><div class="card empty">Loading StockSense…</div></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+/* =====================================================================
+   StockSense v2 — offline-first store manager for sari-sari stores
+   ===================================================================== */
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const r4 = n => Math.round(n * 10000) / 10000;
+
+const _safe = (f, d) => { try { return f(); } catch { return d; } };
+const ls = { get: k => _safe(() => localStorage.getItem(k), null), set: (k, v) => _safe(() => localStorage.setItem(k, v)) };
+const ss = { get: k => _safe(() => sessionStorage.getItem(k), null), set: (k, v) => _safe(() => sessionStorage.setItem(k, v)), del: k => _safe(() => sessionStorage.removeItem(k)) };
+const DEF = { currency: '₱', defaultLow: 5, notify: false, lang: 'en', targetMargin: 20, expiryDays: 14,
+  coverDays: 7, openingCash: 0, pinHash: '', lastBackup: 0, lastExpNotify: '', lastFee: {} };
+const settings = Object.assign({}, DEF, _safe(() => JSON.parse(ls.get('ss_settings') || '{}'), {}));
+const saveSettings = () => ls.set('ss_settings', JSON.stringify(settings));
+
+/* ---------- languages (main screens; English is the fallback) ---------- */
+const LANG = {
+  tl: { 'Today':'Ngayon','Sell':'Benta','Stock':'Paninda','Utang':'Utang','Load':'Load/GCash','More':'Iba pa',
+    'Sales':'Benta','Net profit':'Tubo','Gross margin':'Gross margin','Net margin':'Net margin','Cash sales':'Benta (cash)','On utang':'Sa utang',
+    'Expenses':'Gastos','Losses':'Nasira/Nawala','+ Record sale':'+ Magtala ng benta','+ Expense':'+ Gastos',
+    'Needs restocking':'Kailangang i-restock','Expiring soon':'Malapit nang mag-expire','Utang owed to you':'Utang ng mga customer',
+    'Quick items':'Mabilis na paninda','Search name or scan code…':'Hanapin o i-scan ang code…','Scan':'I-scan','Total':'Kabuuan',
+    'Cash':'Cash','Confirm sale':'Kumpirmahin ang benta','Cancel':'Kanselahin','Save':'I-save','Shopping list':'Listahan ng bibilhin',
+    '+ Item':'+ Paninda','Out':'Ubos','Reports':'Mga ulat','Best sellers & slow movers':'Pinakamabenta at mabagal','Capital':'Puhunan',
+    'Cash count':'Bilang ng pera','Losses & own use':'Nasira, nawala, gamit sa bahay','Settings & backup':'Settings at backup','Back':'Balik',
+    'Record payment':'Magtala ng bayad','+ Customer':'+ Customer','Restock':'+Stock','Edit':'Baguhin','Loss':'Nasira','All stocked up ✅':'Sapat pa ang paninda ✅',
+    'Customers':'Mga customer','Balance':'Utang','Wallets':'Wallet','Today’s profit':'Tubo ngayon','Language':'Wika' },
+  ceb: { 'Today':'Karon','Sell':'Baligya','Stock':'Paninda','Utang':'Utang','Load':'Load/GCash','More':'Uban pa',
+    'Sales':'Baligya','Net profit':'Ganansya','Gross margin':'Gross margin','Net margin':'Net margin','Cash sales':'Baligya (cash)','On utang':'Sa utang',
+    'Expenses':'Gasto','Losses':'Nasira/Nawala','+ Record sale':'+ Isulat ang baligya','+ Expense':'+ Gasto',
+    'Needs restocking':'Kinahanglan i-restock','Expiring soon':'Hapit na mag-expire','Utang owed to you':'Utang sa mga suki',
+    'Quick items':'Dali-dali nga paninda','Search name or scan code…':'Pangita o i-scan ang code…','Scan':'I-scan','Total':'Total',
+    'Cash':'Cash','Confirm sale':'Kumpirmaha ang baligya','Cancel':'Kanselahon','Save':'I-save','Shopping list':'Lista sa paliton',
+    '+ Item':'+ Paninda','Out':'Naubos','Reports':'Mga report','Best sellers & slow movers':'Pinakabaligya ug hinay','Capital':'Puhunan',
+    'Cash count':'Ihap sa kwarta','Losses & own use':'Nasira, nawala, gamit sa balay','Settings & backup':'Settings ug backup','Back':'Balik',
+    'Record payment':'Isulat ang bayad','+ Customer':'+ Suki','Restock':'+Stock','Edit':'Usba','Loss':'Nasira','All stocked up ✅':'Igo pa ang paninda ✅',
+    'Customers':'Mga suki','Balance':'Utang','Wallets':'Wallet','Today’s profit':'Ganansya karon','Language':'Pinulongan' }
+};
+const t = k => (LANG[settings.lang] || {})[k] || k;
+
+/* ---------- money & dates ---------- */
+const money = n => (n < -0.004 ? '-' : '') + settings.currency + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = n => (isFinite(n) ? n.toFixed(1) : '0.0') + '%';
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const todayKey = () => dayKey(Date.now());
+const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const daysTo = d => Math.round((new Date(d + 'T00:00:00') - new Date(todayKey() + 'T00:00:00')) / 86400000);
+function toast(msg) { const x = document.createElement('div'); x.className = 'toast'; x.textContent = msg; document.body.appendChild(x); setTimeout(() => x.remove(), 2600); }
+
+/* ---------- IndexedDB ---------- */
+const STORES = ['products', 'sales', 'expenses', 'customers', 'payments', 'services', 'losses', 'purchases', 'counts'];
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('stocksense', 2);
+    r.onupgradeneeded = () => { const d = r.result; STORES.forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const store = (n, mode='readonly') => db.transaction(n, mode).objectStore(n);
+const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const put = (n, v) => reqP(store(n, 'readwrite').put(v));
+const del = (n, k) => reqP(store(n, 'readwrite').delete(k));
+const clearAll = () => Promise.all(STORES.map(n => reqP(store(n, 'readwrite').clear())));
+
+/* ---------- state ---------- */
+const D = {}; STORES.forEach(n => D[n] = []);
+let view = 'home', cart = {}, search = '', reportDay = todayKey(), selCust = null, role = null, bestDays = 30, shopChecked = new Set();
+async function load() {
+  for (const n of STORES) D[n] = await reqP(store(n).getAll());
+  D.products.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/* ---------- domain: products ---------- */
+const unitOf = p => p.unit || 'pcs';
+const lowOf = p => p.low ?? settings.defaultLow;
+const isOut = p => p.qty <= 0;
+const isLow = p => p.qty > 0 && p.qty <= lowOf(p);
+const alerts = () => D.products.filter(p => isOut(p) || isLow(p)).sort((a, b) => a.qty - b.qty);
+const saleAmt = x => x.amt ?? x.qty * x.price;
+const marginOf = p => p.price ? (p.price - p.cost) / p.price * 100 : 0;
+const suggestPrice = (cost, m = settings.targetMargin) => Math.ceil(cost / (1 - Math.min(m, 90) / 100));
+function fmtQty(p, q = p.qty) {
+  const b = p.buyQty || 0;
+  if (b > 1 && q >= b) { const w = Math.floor(q / b), r = q % b; return `${w} ${p.buyUnit || 'box'}${r ? ` + ${r} ${unitOf(p)}` : ''}`; }
+  return `${q} ${unitOf(p)}`;
+}
+function lineTotal(p, q) {
+  if (p.bundleQty > 1 && p.bundlePrice > 0) return Math.floor(q / p.bundleQty) * p.bundlePrice + (q % p.bundleQty) * p.price;
+  return q * p.price;
+}
+const expState = p => { if (!p.expiry || p.qty <= 0) return null; const n = daysTo(p.expiry); return n < 0 ? 'expired' : n <= settings.expiryDays ? 'soon' : null; };
+const expiring = () => D.products.filter(expState).sort((a, b) => a.expiry.localeCompare(b.expiry));
+const matches = p => { const q = search.trim().toLowerCase(); return !q || p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q); };
+const favList = () => {
+  const f = D.products.filter(p => p.fav);
+  if (f.length) return f;
+  return bestSellers(30).filter(x => x.qty > 0).slice(0, 12).map(x => x.p);
+};
+
+/* ---------- domain: customers & utang ---------- */
+const custName = id => D.customers.find(c => c.id === id)?.name || '—';
+const balanceOf = id =>
+  sum(D.sales.filter(x => x.custId === id && x.payType === 'utang'), saleAmt) +
+  sum(D.payments.filter(x => x.custId === id && x.type === 'charge'), x => x.amount) -
+  sum(D.payments.filter(x => x.custId === id && x.type === 'pay'), x => x.amount);
+const totalUtang = () => sum(D.customers, c => Math.max(0, balanceOf(c.id)));
+
+/* ---------- domain: e-load / GCash ---------- */
+const SVC = { load: { label: 'E-load', wallet: 'load' }, cashin: { label: 'GCash cash-in', wallet: 'gcash' },
+  cashout: { label: 'GCash cash-out', wallet: 'gcash' }, bills: { label: 'Bills payment', wallet: 'gcash' } };
+const WALLET = { load: 'Load wallet', gcash: 'GCash / e-wallet' };
+function walletDelta(r) { if (r.kind === 'topup' || r.kind === 'adjust') return r.amount; return r.type === 'cashout' ? r.amount : -r.amount; }
+function cashDelta(r) { if (r.kind === 'topup') return -r.cost; if (r.kind === 'adjust') return 0; return r.type === 'cashout' ? -(r.amount - r.fee) : r.amount + r.fee; }
+const svcProfit = r => r.kind === 'topup' ? r.amount - r.cost : r.kind === 'adjust' ? 0 : r.fee;
+const walletBal = w => sum(D.services.filter(r => r.wallet === w), walletDelta);
+const svcLabel = r => r.kind === 'topup' ? `Top up ${WALLET[r.wallet]}` : r.kind === 'adjust' ? `Adjust ${WALLET[r.wallet]}` : SVC[r.type].label;
+
+/* ---------- domain: profit & cash ---------- */
+function dayStats(key) {
+  const s = D.sales.filter(x => x.day === key);
+  const revenue = sum(s, saleAmt), cogs = sum(s, x => x.qty * x.cost);
+  const utangSales = sum(s.filter(x => x.payType === 'utang'), saleAmt);
+  const exp = sum(D.expenses.filter(x => x.day === key), x => x.amount);
+  const loss = sum(D.losses.filter(x => x.day === key), x => x.qty * x.cost);
+  const svc = sum(D.services.filter(x => x.day === key), svcProfit);
+  const gross = revenue - cogs, net = gross + svc - exp - loss, base = revenue + svc;
+  return { revenue, cogs, gross, svc, exp, loss, net, utangSales, cashSales: revenue - utangSales,
+    grossMargin: revenue ? gross / revenue * 100 : 0, netMargin: base > 0 ? net / base * 100 : 0,
+    units: sum(s, x => x.qty), paid: sum(D.payments.filter(x => x.day === key && x.type === 'pay'), x => x.amount) };
+}
+function baseCash(beforeDay) {
+  const cs = D.counts.filter(c => !beforeDay || c.day < beforeDay).sort((a, b) => a.day < b.day ? 1 : -1);
+  return cs[0] ? { day: cs[0].day, cash: cs[0].counted } : { day: null, cash: settings.openingCash };
+}
+function cashParts(after, upto) {
+  const inR = d => (!after || d > after) && d <= upto;
+  const p = { sales: 0, pay: 0, svc: 0, exp: 0, buy: 0 };
+  D.sales.forEach(x => { if (inR(x.day) && x.payType !== 'utang') p.sales += saleAmt(x); });
+  D.payments.forEach(x => { if (inR(x.day) && x.type === 'pay') p.pay += x.amount; });
+  D.services.forEach(x => { if (inR(x.day)) p.svc += cashDelta(x); });
+  D.expenses.forEach(x => { if (inR(x.day)) p.exp += x.amount; });
+  D.purchases.forEach(x => { if (inR(x.day) && x.cash) p.buy += x.total; });
+  p.net = p.sales + p.pay + p.svc - p.exp - p.buy;
+  return p;
+}
+function cashNow() { const b = baseCash(null); return b.cash + cashParts(b.day, todayKey()).net; }
+function bestSellers(days) {
+  const from = dayKey(Date.now() - days * 86400000), m = {};
+  D.sales.filter(x => x.day >= from).forEach(x => { const o = m[x.productId] ||= { qty: 0, rev: 0, profit: 0 }; o.qty += x.qty; o.rev += saleAmt(x); o.profit += saleAmt(x) - x.qty * x.cost; });
+  return D.products.map(p => ({ p, qty: 0, rev: 0, profit: 0, ...(m[p.id] || {}) })).sort((a, b) => b.profit - a.profit || b.qty - a.qty);
+}
+function suggestQty(p) {
+  const from = dayKey(Date.now() - 14 * 86400000);
+  const daily = sum(D.sales.filter(x => x.productId === p.id && x.day >= from), x => x.qty) / 14;
+  const target = Math.max(Math.ceil(daily * settings.coverDays) + lowOf(p), lowOf(p) * 2, 1);
+  return Math.max(1, target - p.qty);
+}
+
+/* ---------- notifications ---------- */
+async function notify(title, body, tag) {
+  if (!settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) reg.showNotification(title, { body, icon: 'icon.svg', tag }); else new Notification(title, { body });
+  } catch { /* ignore */ }
+}
+const notifyLow = list => list.length && notify(list.some(isOut) ? 'Out of stock!' : 'Low stock alert', list.map(p => `${p.name}: ${fmtQty(p)} left`).join('\n'), 'lowstock');
+function expiryNotifyOnce() {
+  const k = todayKey(); if (settings.lastExpNotify === k) return;
+  const ex = expiring(); if (!ex.length) return;
+  settings.lastExpNotify = k; saveSettings();
+  notify('Expiry check', ex.map(p => `${p.name}: ${p.expiry}`).join('\n'), 'expiry');
+}
+
+/* ---------- shell: nav, routing ---------- */
+const OWNER_TABS = [['home', '🏠', 'Today'], ['sell', '🛒', 'Sell'], ['stock', '📦', 'Stock'], ['utang', '📒', 'Utang'], ['svc', '📱', 'Load'], ['more', '⚙️', 'More']];
+const HELPER_TABS = [['sell', '🛒', 'Sell'], ['svc', '📱', 'Load']];
+const TAB_OF = { reports: 'more', best: 'more', capital: 'more', count: 'more', losses: 'more', settings: 'more', shop: 'stock', cust: 'utang' };
+function renderNav() {
+  const tabs = role === 'helper' ? HELPER_TABS : OWNER_TABS, n = alerts().length + expiring().length, cur = TAB_OF[view] || view;
+  $('#nav').innerHTML = tabs.map(([id, ic, lb]) =>
+    `<button data-v="${id}" class="${cur === id ? 'on' : ''}"><span class="ic">${ic}</span>${esc(t(lb))}${id === 'stock' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+  $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; search = ''; render(); window.scrollTo(0, 0); } };
+  $('#lockBtn').classList.toggle('hide', !settings.pinHash);
+}
+const VIEWS = {};
+function render() {
+  if (!role) return;
+  if (role === 'helper' && !['sell', 'svc'].includes(view)) view = 'sell';
+  renderNav(); VIEWS[view]();
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { view = g.dataset.go; search = ''; render(); window.scrollTo(0, 0); } });
+const backBtn = to => `<button class="btn alt sm" data-go="${to}" style="margin-bottom:12px">← ${esc(t('Back'))}</button>`;
+function bindSearch(fn) {
+  const q = $('#q'); if (!q) return;
+  q.oninput = () => { search = q.value; fn(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+}
+
+/* ---------- banners ---------- */
+function banners() {
+  let h = '';
+  const a = alerts(), out = a.filter(isOut).length;
+  if (a.length) h += `<div class="alert ${out ? 'out' : ''}" data-go="shop">⚠️ ${a.length} item${a.length > 1 ? 's' : ''} need restocking${out ? ` (${out} out)` : ''} — ${esc(t('Shopping list'))} ›</div>`;
+  const ex = expiring();
+  if (ex.length) h += `<div class="alert ${ex.some(p => expState(p) === 'expired') ? 'out' : ''}" data-go="stock">⏰ ${ex.length} item${ex.length > 1 ? 's' : ''} expired or expiring soon</div>`;
+  if ((D.sales.length || D.products.length) && Date.now() - settings.lastBackup > 7 * 864e5)
+    h += `<div class="alert" data-go="settings">💾 Back up your data — last backup ${settings.lastBackup ? Math.floor((Date.now() - settings.lastBackup) / 864e5) + ' days ago' : 'never'}</div>`;
+  return h;
+}
+
+/* ---------- rows ---------- */
+const pillFor = p => `<span class="pill ${isOut(p) ? 'out' : isLow(p) ? 'low' : ''}">${isOut(p) ? esc(t('Out')) : esc(fmtQty(p))}</span>`;
+function itemRow(p) {
+  const m = marginOf(p), ex = expState(p), h = p.costHist || [], up = h.length > 1 && h[h.length - 1].cost > h[h.length - 2].cost;
+  return `<div class="item"><div class="row sp"><div class="nm">${p.fav ? '⭐ ' : ''}${esc(p.name)}</div>${pillFor(p)}</div>
+    <div class="sub">${money(p.price)}/${esc(unitOf(p))} · cost ${money(p.cost)}${up ? ` ↑ (was ${money(h[h.length - 2].cost)})` : ''} · ${pct(m)}${m < settings.targetMargin ? ' ⚠️ low margin' : ''}${p.bundleQty > 1 ? ` · ${p.bundleQty} for ${money(p.bundlePrice)}` : ''}</div>
+    <div class="sub">alert at ${lowOf(p)}${p.barcode ? ' · ▮ ' + esc(p.barcode) : ''}</div>
+    ${p.expiry ? `<div class="sub ${ex ? 'neg' : ''}">Expires ${fmtDate(p.expiry)}${ex === 'expired' ? ' — EXPIRED' : ex === 'soon' ? ` (${daysTo(p.expiry)} days)` : ''}</div>` : ''}
+    <div class="row acts"><button class="btn sm alt" data-restock="${p.id}">${esc(t('Restock'))}</button><button class="btn sm alt" data-edit="${p.id}">${esc(t('Edit'))}</button><button class="btn sm alt" data-loss="${p.id}">${esc(t('Loss'))}</button></div></div>`;
+}
+function bindStockButtons() {
+  $$('[data-restock]').forEach(b => b.onclick = () => restockDialog(b.dataset.restock));
+  $$('[data-edit]').forEach(b => b.onclick = () => productDialog(b.dataset.edit));
+  $$('[data-loss]').forEach(b => b.onclick = () => lossDialog(b.dataset.loss));
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+VIEWS.home = function () {
+  const s = dayStats(todayKey());
+  const series = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return { d, v: dayStats(dayKey(d)).net }; });
+  const max = Math.max(1, ...series.map(x => Math.abs(x.v)));
+  const a = alerts().slice(0, 4), ex = expiring().slice(0, 4), owed = totalUtang();
+  $('#app').innerHTML = `
+    ${banners()}
+    <div class="card"><h2>${esc(t('Today'))} · ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</h2>
+      <div class="grid">
+        <div class="stat"><div class="v">${money(s.revenue)}</div><div class="l">${esc(t('Sales'))}</div></div>
+        <div class="stat"><div class="v ${s.net >= 0 ? 'pos' : 'neg'}">${money(s.net)}</div><div class="l">${esc(t('Net profit'))}</div></div>
+        <div class="stat"><div class="v">${pct(s.grossMargin)}</div><div class="l">${esc(t('Gross margin'))}</div></div>
+        <div class="stat"><div class="v">${pct(s.netMargin)}</div><div class="l">${esc(t('Net margin'))}</div></div>
+      </div>
+      <div class="sub" style="margin-top:10px">${esc(t('Cash sales'))} ${money(s.cashSales)} · ${esc(t('On utang'))} ${money(s.utangSales)} · Load/GCash profit ${money(s.svc)}<br>Cost of goods ${money(s.cogs)} · ${esc(t('Expenses'))} ${money(s.exp)} · ${esc(t('Losses'))} ${money(s.loss)}</div>
+      <div class="row acts"><button class="btn" data-go="sell" style="flex:1">${esc(t('+ Record sale'))}</button><button class="btn alt" id="addExp">${esc(t('+ Expense'))}</button><button class="btn alt" data-go="svc">📱 ${esc(t('Load'))}</button></div>
+      <div class="row acts"><button class="btn alt sm" data-go="reports">${esc(t('Reports'))}</button><button class="btn alt sm" data-go="count">${esc(t('Cash count'))}</button><button class="btn alt sm" data-go="capital">${esc(t('Capital'))}</button></div>
+    </div>
+    <div class="card" data-go="utang" style="cursor:pointer"><div class="row sp"><div><h2 style="margin:0">${esc(t('Utang owed to you'))}</h2><div class="sub">${D.customers.filter(c => balanceOf(c.id) > 0.004).length} customer(s) with balance</div></div><div class="stat"><div class="v neg">${money(owed)}</div></div></div></div>
+    <div class="card"><h2>Net profit · last 7 days</h2>
+      <div class="bars">${series.map(x => `<div class="b"><i class="${x.v < 0 ? 'n' : ''}" style="height:${Math.max(2, Math.abs(x.v) / max * 85)}%"></i>${x.d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</div>`).join('')}</div></div>
+    <div class="card"><h2>${esc(t('Needs restocking'))}</h2>${a.length ? a.map(itemRow).join('') : `<div class="empty">${esc(t('All stocked up ✅'))}</div>`}</div>
+    ${ex.length ? `<div class="card"><h2>${esc(t('Expiring soon'))}</h2>${ex.map(itemRow).join('')}</div>` : ''}`;
+  $('#addExp').onclick = () => expenseDialog();
+  bindStockButtons();
+};
+
+/* ----- Sell ----- */
+function cartAdd(id, d) {
+  const p = D.products.find(x => x.id === id); if (!p) return;
+  const cur = cart[id] || 0, nx = Math.max(0, Math.min(p.qty, cur + d));
+  if (nx) cart[id] = nx; else delete cart[id];
+}
+const cartLines = () => Object.entries(cart).map(([id, q]) => { const p = D.products.find(x => x.id === id); return p ? { p, q, amt: lineTotal(p, q) } : null; }).filter(Boolean);
+VIEWS.sell = function () {
+  const list = D.products.filter(matches), favs = search ? [] : favList(), lines = cartLines();
+  const total = sum(lines, l => l.amt), count = sum(lines, l => l.q), owner = role !== 'helper';
+  $('#app').innerHTML = `
+    <div class="row" style="margin-bottom:12px"><input id="q" placeholder="${esc(t('Search name or scan code…'))}" value="${esc(search)}"><button class="btn" id="scanBtn">📷 ${esc(t('Scan'))}</button></div>
+    ${favs.length ? `<div class="card"><h2>⭐ ${esc(t('Quick items'))}</h2><div class="tiles">${favs.map(p => `<button class="tile" data-add="${p.id}" ${isOut(p) ? 'disabled' : ''}><b>${esc(p.name)}</b><span>${money(p.price)}</span>${cart[p.id] ? `<i>${cart[p.id]}</i>` : ''}</button>`).join('')}</div></div>` : ''}
+    <div class="card">${list.length ? list.map(p => `
+      <div class="item row sp"><div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)}/${esc(unitOf(p))}${p.bundleQty > 1 ? ` · ${p.bundleQty} for ${money(p.bundlePrice)}` : ''} · ${isOut(p) ? '<b style="color:var(--bad)">out of stock</b>' : esc(fmtQty(p)) + ' left'}</div></div>
+      <div class="step"><button data-d="-1" data-id="${p.id}">−</button><span>${cart[p.id] || 0}</span><button data-d="1" data-id="${p.id}" ${isOut(p) ? 'disabled' : ''}>+</button></div></div>`).join('')
+      : `<div class="empty">${D.products.length ? 'No match.' : 'No items yet.' + (owner ? ' Add some under Stock.' : '')}</div>`}</div>
+    ${count ? `<div class="row" style="position:sticky;bottom:84px"><button class="btn block" id="done">${esc(t('Record sale'))} · ${count} · ${money(total)}</button><button class="btn bad" id="clr">✕</button></div>` : ''}`;
+  bindSearch(VIEWS.sell);
+  $$('[data-add]').forEach(b => b.onclick = () => { cartAdd(b.dataset.add, 1); VIEWS.sell(); });
+  $$('[data-d]').forEach(b => b.onclick = () => { cartAdd(b.dataset.id, Number(b.dataset.d)); VIEWS.sell(); });
+  if ($('#done')) $('#done').onclick = checkoutDialog;
+  if ($('#clr')) $('#clr').onclick = () => { cart = {}; VIEWS.sell(); };
+  $('#q').onkeydown = e => { // USB/Bluetooth scanners type the code then Enter
+    if (e.key !== 'Enter') return;
+    const code = e.target.value.trim(); if (!code) return;
+    const m = addByCode(code);
+    if (m === null) { toast('No item with barcode ' + code); return; }
+    search = ''; toast(m); VIEWS.sell();
+  };
+  $('#scanBtn').onclick = () => openScanner(code => { const m = addByCode(code); return { keep: true, msg: m === null ? '❓ Unknown barcode ' + code : m }; }, () => VIEWS.sell(), 'Scan items to add to the sale');
+};
+function addByCode(code) {
+  const p = D.products.find(x => x.barcode && x.barcode === code);
+  if (!p) return null;
+  if (isOut(p)) return `${p.name} is out of stock`;
+  const cur = cart[p.id] || 0;
+  if (cur >= p.qty) return `Only ${p.qty} ${p.name} in stock`;
+  cart[p.id] = cur + 1;
+  return `✔ ${p.name} × ${cart[p.id]}`;
+}
+function checkoutDialog() {
+  const lines = cartLines(); if (!lines.length) return;
+  const total = sum(lines, l => l.amt); let mode = 'cash';
+  const custs = [...D.customers].sort((a, b) => a.name.localeCompare(b.name));
+  openDlg(`<h3 style="margin-top:0">${esc(t('Total'))} ${money(total)}</h3>
+    <div class="sub">${lines.map(l => `${esc(l.p.name)} × ${l.q} — ${money(l.amt)}`).join('<br>')}</div>
+    <div class="two" style="margin-top:12px"><button class="btn" type="button" id="mCash">💵 ${esc(t('Cash'))}</button><button class="btn alt" type="button" id="mUtang">📒 ${esc(t('Utang'))}</button></div>
+    <div id="bxCash"><label>Cash given (to compute change)</label><input id="given" type="number" inputmode="decimal" min="0" step="any"><div id="chg" class="sub" style="font-size:15px;margin-top:6px"></div></div>
+    <div id="bxUtang" class="hide"><label>Customer</label><select id="cust"><option value="">Choose…</option>${custs.map(c => `<option value="${c.id}">${esc(c.name)} (owes ${money(balanceOf(c.id))})</option>`).join('')}<option value="__new">+ New customer</option></select>
+      <input id="newc" class="hide" placeholder="Customer name" style="margin-top:8px"><div id="lim" class="sub" style="margin-top:6px"></div></div>
+    <div class="row" style="margin-top:16px"><button class="btn" type="button" id="ok" style="flex:1">${esc(t('Confirm sale'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div>`);
+  const setMode = m => { mode = m; $('#bxCash').classList.toggle('hide', m !== 'cash'); $('#bxUtang').classList.toggle('hide', m !== 'utang'); $('#mCash').className = 'btn' + (m === 'cash' ? '' : ' alt'); $('#mUtang').className = 'btn' + (m === 'utang' ? '' : ' alt'); };
+  $('#mCash').onclick = () => setMode('cash'); $('#mUtang').onclick = () => setMode('utang');
+  $('#given').oninput = e => { const g = num(e.target.value); $('#chg').innerHTML = g >= total ? `Change: <b>${money(g - total)}</b>` : g ? `<span class="neg">Short by ${money(total - g)}</span>` : ''; };
+  $('#cust').onchange = e => {
+    $('#newc').classList.toggle('hide', e.target.value !== '__new');
+    const c = D.customers.find(x => x.id === e.target.value);
+    $('#lim').textContent = c && c.limit > 0 ? `Credit limit ${money(c.limit)} · would owe ${money(balanceOf(c.id) + total)}` : '';
+  };
+  $('#cn').onclick = () => dlg.close();
+  $('#ok').onclick = async () => {
+    if (mode === 'cash') { await finalizeSale(lines, 'cash', null); return; }
+    let cid = $('#cust').value;
+    if (!cid) { toast('Choose a customer'); return; }
+    if (cid === '__new') {
+      const name = $('#newc').value.trim(); if (!name) { toast('Type the customer name'); return; }
+      const c = { id: uid(), name, phone: '', limit: 0, note: '' }; await put('customers', c); D.customers.push(c); cid = c.id;
+    }
+    const c = D.customers.find(x => x.id === cid);
+    if (c.limit > 0 && balanceOf(cid) + total > c.limit && !confirm(`${c.name} would go over the credit limit (${money(c.limit)}). Continue?`)) return;
+    await finalizeSale(lines, 'utang', cid);
+  };
+}
+async function finalizeSale(lines, payType, custId) {
+  const ts = Date.now(), bid = uid(), crossed = [];
+  for (const { p, q, amt } of lines) {
+    const wasOk = !isLow(p) && !isOut(p);
+    p.qty = Math.max(0, p.qty - q); await put('products', p);
+    const rec = { id: uid(), bid, productId: p.id, name: p.name, qty: q, price: p.price, amt, cost: p.cost, ts, day: dayKey(ts), payType, custId: custId || null };
+    await put('sales', rec); D.sales.push(rec);
+    if (wasOk && (isLow(p) || isOut(p))) crossed.push(p);
+  }
+  cart = {}; search = ''; dlg.close();
+  toast(payType === 'utang' ? `Added to ${custName(custId)}’s utang ✔` : 'Sale recorded ✔');
+  if (crossed.length) { setTimeout(() => toast(`⚠️ ${crossed.map(p => p.name).join(', ')} running low`), 2700); notifyLow(crossed); }
+  render();
+}
+
+/* ----- Stock ----- */
+VIEWS.stock = function () {
+  const list = D.products.filter(matches);
+  const value = sum(D.products, p => p.qty * p.cost);
+  $('#app').innerHTML = `
+    ${banners()}
+    <div class="row" style="margin-bottom:12px"><input id="q" placeholder="${esc(t('Search name or scan code…'))}" value="${esc(search)}"><button class="btn" id="scanBtn">📷 ${esc(t('Scan'))}</button></div>
+    <div class="row acts" style="margin:0 0 12px"><button class="btn alt sm" data-go="shop">🛍️ ${esc(t('Shopping list'))}</button><button class="btn alt sm" data-go="losses">🗑️ ${esc(t('Losses & own use'))}</button></div>
+    <div class="card"><div class="row sp"><span class="sub">${D.products.length} items</span><span class="sub">Stock value (at cost): <b>${money(value)}</b></span></div>
+    ${list.length ? list.map(itemRow).join('') : `<div class="empty">${D.products.length ? 'No match.' : 'Nothing here yet — tap “+ Item” to add your first product.'}</div>`}</div>
+    <button class="btn fab" id="add">${esc(t('+ Item'))}</button>`;
+  bindSearch(VIEWS.stock);
+  $('#add').onclick = () => productDialog();
+  $('#q').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) { const c = e.target.value.trim(); if (D.products.some(p => p.barcode === c) || /^\d{6,}$/.test(c)) { search = ''; stockCode(c); } } };
+  $('#scanBtn').onclick = () => openScanner(code => { setTimeout(() => stockCode(code), 0); return { keep: false }; });
+  bindStockButtons();
+};
+function stockCode(code) {
+  const p = D.products.find(x => x.barcode && x.barcode === code);
+  if (p) { toast(p.name); restockDialog(p.id); } else { toast('New barcode — add the item'); productDialog(null, code); }
+}
+
+/* ----- Shopping list ----- */
+function shopItems() {
+  return D.products.filter(p => isOut(p) || isLow(p)).map(p => {
+    const u = suggestQty(p), bulk = (p.buyQty || 0) > 1, n = bulk ? Math.ceil(u / p.buyQty) : u, units = bulk ? n * p.buyQty : u;
+    const unitCost = bulk && p.bulkCost ? p.bulkCost / p.buyQty : p.cost;
+    return { p, n, units, label: bulk ? `${n} ${p.buyUnit || 'box'}` : `${n} ${unitOf(p)}`, cost: units * unitCost };
+  }).sort((a, b) => a.p.qty - b.p.qty);
+}
+VIEWS.shop = function () {
+  const items = shopItems(), total = sum(items, i => i.cost);
+  $('#app').innerHTML = `${backBtn('stock')}
+    <div class="card"><h2>${esc(t('Shopping list'))}</h2>
+      <div class="sub">Suggested from your recent sales (covers about ${settings.coverDays} days). Tick items as you buy them.</div>
+      ${items.length ? items.map(i => `<div class="item row sp"><label class="chk" style="margin:0"><input type="checkbox" data-chk="${i.p.id}" ${shopChecked.has(i.p.id) ? 'checked' : ''}><span><b>${esc(i.p.name)}</b><br><span class="sub">have ${esc(fmtQty(i.p))} · buy <b>${esc(i.label)}</b> · ≈ ${money(i.cost)}</span></span></label><button class="btn sm alt" data-restock="${i.p.id}">${esc(t('Restock'))}</button></div>`).join('') : `<div class="empty">${esc(t('All stocked up ✅'))}</div>`}
+      ${items.length ? `<div class="row sp" style="margin-top:12px"><b>Estimated total</b><b>${money(total)}</b></div><div class="row acts"><button class="btn" id="shShare" style="flex:1">Share list</button><button class="btn alt" id="shPrint">Print</button></div>` : ''}</div>`;
+  bindStockButtons();
+  $$('[data-chk]').forEach(c => c.onchange = () => { c.checked ? shopChecked.add(c.dataset.chk) : shopChecked.delete(c.dataset.chk); });
+  if ($('#shShare')) $('#shShare').onclick = () => shareText('Shopping list', `${t('Shopping list')} — ${fmtDate(todayKey())}\n` + items.map(i => `☐ ${i.p.name} — ${i.label}`).join('\n') + `\nEstimated: ${money(total)}`);
+  if ($('#shPrint')) $('#shPrint').onclick = () => window.print();
+};
+async function shareText(title, text) {
+  try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Copied — paste it into Messenger, Viber or SMS'); } catch { prompt('Copy this text:', text); }
+}
+
+/* ----- Utang ----- */
+VIEWS.utang = function () {
+  const q = search.trim().toLowerCase();
+  const list = D.customers.map(c => ({ c, b: balanceOf(c.id) })).filter(x => !q || x.c.name.toLowerCase().includes(q)).sort((a, b) => b.b - a.b || a.c.name.localeCompare(b.c.name));
+  $('#app').innerHTML = `
+    <div class="card"><div class="row sp"><div><h2 style="margin:0">${esc(t('Utang owed to you'))}</h2><div class="sub">${D.customers.length} ${esc(t('Customers'))}</div></div><div class="stat"><div class="v neg">${money(totalUtang())}</div></div></div></div>
+    <input id="q" placeholder="Search customer…" value="${esc(search)}" style="margin-bottom:12px">
+    <div class="card">${list.length ? list.map(x => `<div class="item row sp menu" data-cust="${x.c.id}"><div><div class="nm">${esc(x.c.name)}</div><div class="sub">${esc(x.c.phone || '')}${x.c.limit > 0 ? ` · limit ${money(x.c.limit)}` : ''}</div></div><div class="${x.b > 0.004 ? 'neg' : 'pos'}"><b>${money(x.b)}</b></div></div>`).join('') : '<div class="empty">No customers yet. Add one, or choose “Utang” when selling.</div>'}</div>
+    <button class="btn fab" id="addC">${esc(t('+ Customer'))}</button>`;
+  bindSearch(VIEWS.utang);
+  $('#addC').onclick = () => customerDialog();
+  $$('[data-cust]').forEach(r => r.onclick = () => { selCust = r.dataset.cust; view = 'cust'; render(); window.scrollTo(0, 0); });
+};
+VIEWS.cust = function () {
+  const c = D.customers.find(x => x.id === selCust); if (!c) { view = 'utang'; return render(); }
+  const bal = balanceOf(c.id), groups = {};
+  D.sales.filter(x => x.custId === c.id && x.payType === 'utang').forEach(x => { const g = groups[x.bid || x.ts] ||= { ts: x.ts, items: [], amt: 0 }; g.items.push(`${x.name} × ${x.qty}`); g.amt += saleAmt(x); });
+  const hist = [...Object.values(groups).map(g => ({ ts: g.ts, text: g.items.join(', '), amt: g.amt, kind: 'sale' })),
+    ...D.payments.filter(x => x.custId === c.id).map(x => ({ ts: x.ts, text: x.note || (x.type === 'pay' ? 'Payment' : 'Old balance'), amt: x.type === 'pay' ? -x.amount : x.amount, kind: x.type, id: x.id }))].sort((a, b) => b.ts - a.ts);
+  $('#app').innerHTML = `${backBtn('utang')}
+    <div class="card"><div class="row sp"><div><div class="nm" style="font-size:18px">${esc(c.name)}</div><div class="sub">${esc(c.phone || 'no phone')}${c.limit > 0 ? ` · limit ${money(c.limit)}` : ''}</div>${c.note ? `<div class="sub">${esc(c.note)}</div>` : ''}</div>
+      <div class="stat"><div class="v ${bal > 0.004 ? 'neg' : 'pos'}">${money(bal)}</div><div class="l">${esc(t('Balance'))}</div></div></div>
+      <div class="row acts"><button class="btn" id="pay" style="flex:1" ${bal <= 0 ? 'disabled' : ''}>${esc(t('Record payment'))}</button><button class="btn alt" id="chg">+ Old balance</button></div>
+      <div class="row acts"><button class="btn alt sm" id="rem" ${bal <= 0 ? 'disabled' : ''}>Send reminder</button><button class="btn alt sm" id="edc">${esc(t('Edit'))}</button></div></div>
+    <div class="card"><h2>History</h2>${hist.length ? hist.map(h => `<div class="item row sp"><div><div class="nm">${esc(h.text)}</div><div class="sub">${new Date(h.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div></div><div class="row"><b class="${h.amt < 0 ? 'pos' : ''}">${h.amt < 0 ? '−' : '+'}${money(Math.abs(h.amt))}</b>${h.id ? `<button class="btn sm bad" data-delp="${h.id}">✕</button>` : ''}</div></div>`).join('') : '<div class="empty">No activity.</div>'}</div>`;
+  $('#pay').onclick = () => paymentDialog(c.id, 'pay'); $('#chg').onclick = () => paymentDialog(c.id, 'charge');
+  $('#edc').onclick = () => customerDialog(c.id);
+  $('#rem').onclick = () => {
+    const msg = `Hi ${c.name}, friendly reminder: your balance at our store is ${money(bal)}. Salamat po!`;
+    if (c.phone) location.href = `sms:${c.phone}?body=${encodeURIComponent(msg)}`; else shareText('Utang reminder', msg);
+  };
+  $$('[data-delp]').forEach(b => b.onclick = async () => { if (!confirm('Delete this entry?')) return; await del('payments', b.dataset.delp); D.payments = D.payments.filter(x => x.id !== b.dataset.delp); render(); });
+};
+function customerDialog(id) {
+  const c = id ? D.customers.find(x => x.id === id) : { name: '', phone: '', limit: '', note: '' };
+  openDlg(`<form method="dialog" id="cf"><h3 style="margin-top:0">${id ? 'Edit customer' : 'New customer'}</h3>
+    <label>Name</label><input name="name" required value="${esc(c.name)}">
+    <label>Phone (for reminders)</label><input name="phone" inputmode="tel" value="${esc(c.phone || '')}">
+    <label>Credit limit (optional)</label><input name="limit" type="number" min="0" step="any" value="${c.limit || ''}">
+    <label>Note</label><input name="note" value="${esc(c.note || '')}">
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button>${id ? '<button class="btn bad" type="button" id="rm">Delete</button>' : ''}<button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  $('#cn').onclick = () => dlg.close();
+  if (id) $('#rm').onclick = async () => {
+    if (Math.abs(balanceOf(id)) > 0.004) { toast('Clear the balance first'); return; }
+    if (!confirm('Delete this customer?')) return;
+    await del('customers', id); D.customers = D.customers.filter(x => x.id !== id); dlg.close(); view = 'utang'; render();
+  };
+  $('#cf').onsubmit = async e => {
+    const f = new FormData(e.target);
+    const rec = { ...c, id: c.id || uid(), name: f.get('name').trim(), phone: f.get('phone').trim(), limit: num(f.get('limit')), note: f.get('note').trim() };
+    await put('customers', rec); const i = D.customers.findIndex(x => x.id === rec.id); if (i >= 0) D.customers[i] = rec; else D.customers.push(rec); selCust = rec.id; render();
+  };
+}
+function paymentDialog(custId, type) {
+  const bal = balanceOf(custId);
+  openDlg(`<form method="dialog" id="pf"><h3 style="margin-top:0">${type === 'pay' ? 'Record payment' : 'Add old balance'} — ${esc(custName(custId))}</h3>
+    ${type === 'pay' ? `<div class="sub">Balance now ${money(bal)}</div>` : '<div class="sub">For utang from your notebook that is not in the app yet. It does not count as today’s sales.</div>'}
+    <label>Amount</label><input name="amount" type="number" inputmode="decimal" step="any" min="0.01" required value="${type === 'pay' && bal > 0 ? bal : ''}">
+    <label>Note (optional)</label><input name="note">
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  $('#cn').onclick = () => dlg.close();
+  $('#pf').onsubmit = async e => {
+    const f = new FormData(e.target), ts = Date.now();
+    const rec = { id: uid(), custId, type, amount: num(f.get('amount')), note: f.get('note').trim(), ts, day: dayKey(ts) };
+    await put('payments', rec); D.payments.push(rec); toast(type === 'pay' ? 'Payment recorded ✔' : 'Balance added'); render();
+  };
+}
+
+/* ----- Load / GCash ----- */
+VIEWS.svc = function () {
+  const k = todayKey(), today = D.services.filter(x => x.day === k).sort((a, b) => b.ts - a.ts), recent = D.services.filter(x => x.day !== k).sort((a, b) => b.ts - a.ts).slice(0, 10);
+  const owner = role !== 'helper';
+  const row = r => `<div class="item row sp"><div><div class="nm">${esc(svcLabel(r))}${r.note ? ` · ${esc(r.note)}` : ''}</div><div class="sub">${new Date(r.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${owner ? ` · profit ${money(svcProfit(r))}` : ''}</div></div><div class="row"><b>${money(r.kind === 'adjust' ? r.amount : r.amount)}</b>${owner ? `<button class="btn sm bad" data-delsvc="${r.id}">✕</button>` : ''}</div></div>`;
+  $('#app').innerHTML = `
+    <div class="card"><h2>${esc(t('Wallets'))}</h2><div class="grid">${['load', 'gcash'].map(w => `<div class="wal"><div class="v ${walletBal(w) < 0 ? 'neg' : ''}">${money(walletBal(w))}</div><div class="sub">${WALLET[w]}</div></div>`).join('')}</div>
+      ${owner ? `<div class="row acts"><button class="btn alt sm" id="tu">+ Top up float</button><button class="btn alt sm" id="adj">Adjust balance</button></div>` : ''}</div>
+    <div class="card"><h2>New transaction</h2><div class="grid">${Object.entries(SVC).map(([k2, v]) => `<button class="btn" data-svc="${k2}">${v.label}</button>`).join('')}</div></div>
+    <div class="card"><h2>Today${owner ? ` · profit ${money(sum(today, svcProfit))}` : ''}</h2>${today.length ? today.map(row).join('') : '<div class="empty">No load or GCash transactions yet.</div>'}</div>
+    ${recent.length ? `<div class="card"><h2>Earlier</h2>${recent.map(row).join('')}</div>` : ''}`;
+  $$('[data-svc]').forEach(b => b.onclick = () => svcDialog(b.dataset.svc));
+  if (owner) { $('#tu').onclick = topupDialog; $('#adj').onclick = adjustDialog; }
+  $$('[data-delsvc]').forEach(b => b.onclick = async () => { if (!confirm('Delete this entry? Wallet and cash figures will be reversed.')) return; await del('services', b.dataset.delsvc); D.services = D.services.filter(x => x.id !== b.dataset.delsvc); render(); });
+};
+function svcDialog(type) {
+  const s = SVC[type];
+  openDlg(`<form method="dialog" id="sf"><h3 style="margin-top:0">${s.label}</h3>
+    <label>${type === 'load' ? 'Load amount' : 'Amount'}</label><input name="amount" type="number" inputmode="decimal" step="any" min="1" required>
+    <label>Your fee / profit on this transaction</label><input name="fee" type="number" inputmode="decimal" step="any" min="0" value="${settings.lastFee[type] ?? ''}" placeholder="0">
+    <label>Note (number / name, optional)</label><input name="note">
+    <div id="pv" class="sub" style="font-size:15px;margin-top:10px"></div>
+    <div class="sub" style="margin-top:6px">${type === 'cashout' ? 'Customer sends the amount to your GCash; you give cash minus your fee.' : type === 'load' ? 'Customer pays the amount plus your fee; load wallet goes down by the amount.' : 'Customer pays cash; GCash goes down by the amount.'}</div>
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  const upd = () => { const a = num($('#sf [name=amount]').value), f = num($('#sf [name=fee]').value); $('#pv').innerHTML = !a ? '' : type === 'cashout' ? `Give customer cash: <b>${money(a - f)}</b>` : `Collect from customer: <b>${money(a + f)}</b>`; };
+  $('#sf [name=amount]').oninput = upd; $('#sf [name=fee]').oninput = upd; upd();
+  $('#cn').onclick = () => dlg.close();
+  $('#sf').onsubmit = async e => {
+    const f = new FormData(e.target), amount = num(f.get('amount')), fee = num(f.get('fee'));
+    if (walletBal(s.wallet) + (type === 'cashout' ? amount : -amount) < 0 && !confirm(`${WALLET[s.wallet]} would go below zero. Save anyway?`)) { e.preventDefault(); return; }
+    settings.lastFee[type] = fee; saveSettings();
+    const ts = Date.now(), rec = { id: uid(), kind: 'txn', type, wallet: s.wallet, amount, fee, note: f.get('note').trim(), ts, day: dayKey(ts) };
+    await put('services', rec); D.services.push(rec); toast('Saved ✔'); render();
+  };
+}
+function topupDialog() {
+  openDlg(`<form method="dialog" id="tf"><h3 style="margin-top:0">Top up float</h3>
+    <label>Wallet</label><select name="wallet"><option value="load">${WALLET.load}</option><option value="gcash">${WALLET.gcash}</option></select>
+    <label>Amount added to wallet</label><input name="amount" type="number" inputmode="decimal" step="any" min="1" required>
+    <label>Cash you paid (less if you got a discount)</label><input name="cost" type="number" inputmode="decimal" step="any" min="0" required>
+    <div id="pv" class="sub" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  const a = $('#tf [name=amount]'), c = $('#tf [name=cost]'); let touched = false;
+  c.oninput = () => { touched = true; upd(); }; a.oninput = () => { if (!touched) c.value = a.value; upd(); };
+  function upd() { const d = num(a.value) - num(c.value); $('#pv').textContent = a.value && c.value ? (d > 0 ? `Discount earned: ${money(d)}` : d < 0 ? `Extra cost: ${money(-d)}` : '') : ''; }
+  $('#cn').onclick = () => dlg.close();
+  $('#tf').onsubmit = async e => {
+    const f = new FormData(e.target), ts = Date.now();
+    const rec = { id: uid(), kind: 'topup', wallet: f.get('wallet'), amount: num(f.get('amount')), cost: num(f.get('cost')), fee: 0, ts, day: dayKey(ts) };
+    await put('services', rec); D.services.push(rec); toast('Float updated ✔'); render();
+  };
+}
+function adjustDialog() {
+  openDlg(`<form method="dialog" id="af"><h3 style="margin-top:0">Adjust balance</h3><div class="sub">Type what the wallet really shows now. The difference is saved as an adjustment (no profit).</div>
+    <label>Wallet</label><select name="wallet"><option value="load">${WALLET.load} (app: ${money(walletBal('load'))})</option><option value="gcash">${WALLET.gcash} (app: ${money(walletBal('gcash'))})</option></select>
+    <label>Actual balance now</label><input name="actual" type="number" inputmode="decimal" step="any" required>
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  $('#cn').onclick = () => dlg.close();
+  $('#af').onsubmit = async e => {
+    const f = new FormData(e.target), w = f.get('wallet'), delta = num(f.get('actual')) - walletBal(w), ts = Date.now();
+    if (!delta) return;
+    const rec = { id: uid(), kind: 'adjust', wallet: w, amount: delta, cost: 0, fee: 0, ts, day: dayKey(ts) };
+    await put('services', rec); D.services.push(rec); render();
+  };
+}
+
+/* ----- More ----- */
+VIEWS.more = function () {
+  const items = [['reports', '📊', t('Reports')], ['best', '🏆', t('Best sellers & slow movers')], ['capital', '💰', t('Capital')], ['count', '🧮', t('Cash count')], ['losses', '🗑️', t('Losses & own use')], ['shop', '🛍️', t('Shopping list')], ['settings', '⚙️', t('Settings & backup')]];
+  $('#app').innerHTML = `<div class="card">${items.map(([v, i, l]) => `<div class="item row sp menu" data-go="${v}"><span>${i} ${esc(l)}</span><span>›</span></div>`).join('')}</div>
+    <p class="sub" style="text-align:center">StockSense v2 · offline-first</p>`;
+};
+
+/* ----- Reports ----- */
+VIEWS.reports = function () {
+  const s = dayStats(reportDay), k = reportDay;
+  const daySales = D.sales.filter(x => x.day === k).sort((a, b) => b.ts - a.ts), dayExp = D.expenses.filter(x => x.day === k);
+  const daySvc = D.services.filter(x => x.day === k), dayPay = D.payments.filter(x => x.day === k && x.type === 'pay'), dayLoss = D.losses.filter(x => x.day === k), dayBuy = D.purchases.filter(x => x.day === k);
+  const keys = [...new Set([...D.sales, ...D.expenses, ...D.services, ...D.losses].map(x => x.day))].sort().reverse().slice(0, 14);
+  $('#app').innerHTML = `${backBtn('more')}
+    <div class="card"><h2>Day</h2><input type="date" id="rd" value="${reportDay}" max="${todayKey()}">
+      <div class="grid" style="margin-top:12px">
+        <div class="stat"><div class="v">${money(s.revenue)}</div><div class="l">${esc(t('Sales'))} (${esc(t('Cash'))} ${money(s.cashSales)} · ${esc(t('On utang'))} ${money(s.utangSales)})</div></div>
+        <div class="stat"><div class="v">${money(s.cogs)}</div><div class="l">Cost of goods</div></div>
+        <div class="stat"><div class="v">${money(s.gross)}</div><div class="l">Gross profit (${pct(s.grossMargin)})</div></div>
+        <div class="stat"><div class="v">${money(s.svc)}</div><div class="l">Load / GCash profit</div></div>
+        <div class="stat"><div class="v">${money(s.exp + s.loss)}</div><div class="l">Expenses ${money(s.exp)} + losses ${money(s.loss)}</div></div>
+        <div class="stat"><div class="v ${s.net >= 0 ? 'pos' : 'neg'}">${money(s.net)}</div><div class="l">${esc(t('Net profit'))} (${pct(s.netMargin)})</div></div>
+      </div>
+      <div class="sub" style="margin-top:8px">Utang payments received: ${money(s.paid)} · Stock bought: ${money(sum(dayBuy, x => x.total))}</div></div>
+    <div class="card"><h2>Sales</h2>${daySales.length ? daySales.map(x => `<div class="item row sp"><div><div class="nm">${esc(x.name)} × ${x.qty}</div><div class="sub">${new Date(x.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · profit ${money(saleAmt(x) - x.qty * x.cost)}${x.payType === 'utang' ? ` · <b>utang: ${esc(custName(x.custId))}</b>` : ''}</div></div><div class="row"><b>${money(saleAmt(x))}</b><button class="btn sm bad" data-undo="${x.id}">Undo</button></div></div>`).join('') : '<div class="empty">No sales.</div>'}</div>
+    ${daySvc.length ? `<div class="card"><h2>Load / GCash</h2>${daySvc.map(r => `<div class="item row sp"><span>${esc(svcLabel(r))}${r.note ? ' · ' + esc(r.note) : ''}</span><b>${money(svcProfit(r))}</b></div>`).join('')}</div>` : ''}
+    ${dayPay.length ? `<div class="card"><h2>Utang payments</h2>${dayPay.map(x => `<div class="item row sp"><span>${esc(custName(x.custId))}</span><b>${money(x.amount)}</b></div>`).join('')}</div>` : ''}
+    ${dayLoss.length ? `<div class="card"><h2>${esc(t('Losses'))}</h2>${dayLoss.map(x => `<div class="item row sp"><span>${esc(x.name)} × ${x.qty} · ${esc(x.reason)}</span><b>${money(x.qty * x.cost)}</b></div>`).join('')}</div>` : ''}
+    <div class="card"><h2>${esc(t('Expenses'))}</h2>${dayExp.length ? dayExp.map(x => `<div class="item row sp"><div class="nm">${esc(x.note || 'Expense')}</div><div class="row"><b>${money(x.amount)}</b><button class="btn sm bad" data-delexp="${x.id}">✕</button></div></div>`).join('') : '<div class="empty">No expenses.</div>'}
+      <button class="btn alt block" id="addExp" style="margin-top:10px">${esc(t('+ Expense'))}</button></div>
+    <div class="card"><h2>Recent days</h2><table><tr><th>Date</th><th>Sales</th><th>Net</th><th>Margin</th></tr>
+      ${keys.map(d => { const x = dayStats(d); return `<tr data-day="${d}" style="cursor:pointer"><td>${d}</td><td>${money(x.revenue)}</td><td class="${x.net >= 0 ? 'pos' : 'neg'}">${money(x.net)}</td><td>${pct(x.netMargin)}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">No data yet</td></tr>'}</table></div>`;
+  $('#rd').onchange = e => { reportDay = e.target.value || todayKey(); VIEWS.reports(); };
+  $('#addExp').onclick = () => expenseDialog(reportDay);
+  $$('[data-day]').forEach(r => r.onclick = () => { reportDay = r.dataset.day; VIEWS.reports(); window.scrollTo(0, 0); });
+  $$('[data-undo]').forEach(b => b.onclick = async () => {
+    if (!confirm('Undo this sale and return the items to stock?')) return;
+    const x = D.sales.find(s2 => s2.id === b.dataset.undo), p = D.products.find(q => q.id === x.productId);
+    if (p) { p.qty += x.qty; await put('products', p); }
+    await del('sales', x.id); D.sales = D.sales.filter(s2 => s2.id !== x.id); render();
+  });
+  $$('[data-delexp]').forEach(b => b.onclick = async () => { await del('expenses', b.dataset.delexp); D.expenses = D.expenses.filter(e => e.id !== b.dataset.delexp); render(); });
+};
+
+/* ----- Best sellers / slow movers ----- */
+VIEWS.best = function () {
+  const rows = bestSellers(bestDays), sold = rows.filter(r => r.qty > 0), dead = rows.filter(r => r.qty === 0 && r.p.qty > 0).sort((a, b) => b.p.qty * b.p.cost - a.p.qty * a.p.cost);
+  const lowM = D.products.filter(p => marginOf(p) < settings.targetMargin).sort((a, b) => marginOf(a) - marginOf(b));
+  $('#app').innerHTML = `${backBtn('more')}
+    <div class="seg">${[7, 30, 90].map(d => `<button data-days="${d}" class="${bestDays === d ? 'on' : ''}">${d} days</button>`).join('')}</div>
+    <div class="card"><h2>Best sellers (by profit)</h2>${sold.length ? `<table><tr><th>Item</th><th>Sold</th><th>Sales</th><th>Profit</th></tr>${sold.slice(0, 15).map(r => `<tr><td>${esc(r.p.name)}</td><td>${r.qty}</td><td>${money(r.rev)}</td><td class="pos">${money(r.profit)}</td></tr>`).join('')}</table>` : '<div class="empty">No sales in this period.</div>'}</div>
+    <div class="card"><h2>Slow movers — no sales, money tied up</h2>${dead.length ? `<table><tr><th>Item</th><th>In stock</th><th>Capital</th></tr>${dead.slice(0, 15).map(r => `<tr><td>${esc(r.p.name)}</td><td>${esc(fmtQty(r.p))}</td><td class="neg">${money(r.p.qty * r.p.cost)}</td></tr>`).join('')}</table>` : '<div class="empty">Nothing stuck 🎉</div>'}</div>
+    <div class="card"><h2>Margin below ${settings.targetMargin}%</h2>${lowM.length ? lowM.map(p => `<div class="item row sp"><div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)} vs cost ${money(p.cost)} · suggest ${money(suggestPrice(p.cost))}</div></div><b class="neg">${pct(marginOf(p))}</b></div>`).join('') : '<div class="empty">All items meet your target.</div>'}</div>`;
+  $$('[data-days]').forEach(b => b.onclick = () => { bestDays = Number(b.dataset.days); VIEWS.best(); });
+};
+
+/* ----- Capital ----- */
+VIEWS.capital = function () {
+  const inv = sum(D.products, p => p.qty * p.cost), invRetail = sum(D.products, p => p.qty * p.price), cash = cashNow(), lw = walletBal('load'), gw = walletBal('gcash'), owed = totalUtang();
+  const total = inv + cash + lw + gw + owed;
+  $('#app').innerHTML = `${backBtn('more')}
+    <div class="card"><h2>${esc(t('Capital'))} — what the business is worth now</h2>
+      ${[['Stock on shelves (at cost)', inv], ['Cash in drawer (estimated)', cash], [WALLET.load, lw], [WALLET.gcash, gw], ['Utang owed to you', owed]].map(([l, v]) => `<div class="item row sp"><span>${l}</span><b>${money(v)}</b></div>`).join('')}
+      <div class="row sp" style="margin-top:12px;font-size:18px"><b>Total</b><b>${money(total)}</b></div></div>
+    <div class="card sub">Stock would sell for about <b>${money(invRetail)}</b> at your prices. Cash is estimated from your last cash count plus everything recorded since (set the starting cash under Settings, and do a cash count each evening for accuracy). Compare this total month to month to see if the business is growing.</div>`;
+};
+
+/* ----- Cash count ----- */
+let countDay = todayKey();
+VIEWS.count = function () {
+  const base = baseCash(countDay), p = cashParts(base.day, countDay), expected = base.cash + p.net;
+  const mine = D.counts.find(c => c.day === countDay), hist = [...D.counts].sort((a, b) => a.day < b.day ? 1 : -1).slice(0, 10);
+  $('#app').innerHTML = `${backBtn('more')}
+    <div class="card"><h2>${esc(t('Cash count'))}</h2><input type="date" id="cd" value="${countDay}" max="${todayKey()}">
+      <div style="margin-top:12px">
+        ${[[`Starting cash ${base.day ? '(counted ' + fmtDate(base.day) + ')' : '(from Settings)'}`, base.cash], ['+ Cash sales', p.sales], ['+ Utang payments received', p.pay], ['+/− Load & GCash cash', p.svc], ['− Expenses', -p.exp], ['− Stock bought with drawer cash', -p.buy]].map(([l, v]) => `<div class="item row sp"><span>${l}</span><b>${money(v)}</b></div>`).join('')}
+        <div class="row sp" style="margin-top:10px;font-size:18px"><b>Should be in drawer</b><b>${money(expected)}</b></div></div>
+      <label>Cash you counted</label><input id="cc" type="number" inputmode="decimal" step="any" min="0" value="${mine ? mine.counted : ''}">
+      <div id="dv" style="margin-top:8px;font-size:16px"></div>
+      <button class="btn block" id="csave" style="margin-top:12px">${esc(t('Save'))}</button></div>
+    <div class="card"><h2>Past counts</h2>${hist.length ? hist.map(c => `<div class="item row sp"><span>${fmtDate(c.day)}</span><span>${money(c.counted)}</span><b class="${Math.abs(c.diff) < 0.005 ? 'pos' : c.diff < 0 ? 'neg' : ''}">${Math.abs(c.diff) < 0.005 ? 'Exact' : (c.diff > 0 ? 'Over ' : 'Short ') + money(Math.abs(c.diff))}</b></div>`).join('') : '<div class="empty">No counts yet.</div>'}</div>`;
+  const upd = () => { const v = $('#cc').value; if (v === '') { $('#dv').textContent = ''; return; } const d = num(v) - expected; $('#dv').innerHTML = Math.abs(d) < 0.005 ? '<b class="pos">✔ Exact</b>' : d > 0 ? `<b>Over by ${money(d)}</b>` : `<b class="neg">Short by ${money(-d)}</b>`; };
+  $('#cc').oninput = upd; upd();
+  $('#cd').onchange = e => { countDay = e.target.value || todayKey(); VIEWS.count(); };
+  $('#csave').onclick = async () => {
+    if ($('#cc').value === '') { toast('Enter the cash you counted'); return; }
+    const counted = num($('#cc').value), rec = { id: countDay, day: countDay, counted, expected, diff: counted - expected, ts: Date.now() };
+    await put('counts', rec); D.counts = D.counts.filter(c => c.id !== rec.id).concat(rec); toast('Count saved ✔'); VIEWS.count();
+  };
+};
+
+/* ----- Losses & own use ----- */
+VIEWS.losses = function () {
+  const list = [...D.losses].sort((a, b) => b.ts - a.ts).slice(0, 50), month = dayKey(Date.now() - 30 * 864e5);
+  const m = sum(D.losses.filter(x => x.day >= month), x => x.qty * x.cost);
+  $('#app').innerHTML = `${backBtn('stock')}
+    <div class="card"><div class="row sp"><div><h2 style="margin:0">${esc(t('Losses & own use'))}</h2><div class="sub">Last 30 days: <b>${money(m)}</b></div></div><button class="btn" id="addL">+ Record</button></div></div>
+    <div class="card">${list.length ? list.map(x => `<div class="item row sp"><div><div class="nm">${esc(x.name)} × ${x.qty}</div><div class="sub">${esc(x.reason)} · ${fmtDate(x.day)}${x.note ? ' · ' + esc(x.note) : ''}</div></div><div class="row"><b>${money(x.qty * x.cost)}</b><button class="btn sm bad" data-dell="${x.id}">Undo</button></div></div>`).join('') : '<div class="empty">Nothing recorded.</div>'}</div>`;
+  $('#addL').onclick = () => lossDialog();
+  $$('[data-dell]').forEach(b => b.onclick = async () => {
+    if (!confirm('Undo this and return the items to stock?')) return;
+    const x = D.losses.find(l => l.id === b.dataset.dell), p = D.products.find(q => q.id === x.productId);
+    if (p) { p.qty += x.qty; await put('products', p); }
+    await del('losses', x.id); D.losses = D.losses.filter(l => l.id !== x.id); render();
+  });
+};
+function lossDialog(pid) {
+  const p0 = pid ? D.products.find(x => x.id === pid) : null;
+  openDlg(`<form method="dialog" id="lf"><h3 style="margin-top:0">Remove from stock</h3>
+    <label>Item</label>${p0 ? `<input value="${esc(p0.name)}" disabled><input type="hidden" name="pid" value="${p0.id}">` : `<select name="pid" required><option value="">Choose…</option>${D.products.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(fmtQty(p))})</option>`).join('')}</select>`}
+    <div class="two"><div><label>Quantity (${esc(p0 ? unitOf(p0) : 'units')})</label><input name="qty" type="number" min="1" step="1" required></div>
+    <div><label>Reason</label><select name="reason">${['Expired', 'Damaged', 'Own use', 'Lost / stolen', 'Other'].map(r => `<option>${r}</option>`).join('')}</select></div></div>
+    <label>Note (optional)</label><input name="note">
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  $('#cn').onclick = () => dlg.close();
+  $('#lf').onsubmit = async e => {
+    const f = new FormData(e.target), p = D.products.find(x => x.id === f.get('pid')); if (!p) { e.preventDefault(); return; }
+    const qty = Math.min(p.qty, Math.max(1, Math.floor(num(f.get('qty'))))), ts = Date.now();
+    if (qty <= 0) return;
+    p.qty -= qty; await put('products', p);
+    const rec = { id: uid(), productId: p.id, name: p.name, qty, cost: p.cost, reason: f.get('reason'), note: f.get('note').trim(), ts, day: dayKey(ts) };
+    await put('losses', rec); D.losses.push(rec); toast('Removed from stock'); render();
+  };
+}
+
+/* ----- Settings & backup ----- */
+VIEWS.settings = function () {
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  $('#app').innerHTML = `${backBtn('more')}
+    <div class="card"><h2>${esc(t('Settings & backup'))}</h2>
+      <label>${esc(t('Language'))}</label><select id="lang"><option value="en">English</option><option value="tl">Tagalog</option><option value="ceb">Bisaya (Cebuano)</option></select>
+      <div class="two"><div><label>Currency symbol</label><input id="cur" value="${esc(settings.currency)}" maxlength="3"></div>
+      <div><label>Starting cash in drawer</label><input id="oc" type="number" step="any" value="${settings.openingCash}"></div></div>
+      <div class="two"><div><label>Default low-stock level</label><input id="dl" type="number" min="0" value="${settings.defaultLow}"></div>
+      <div><label>Target margin %</label><input id="tm" type="number" min="0" max="90" value="${settings.targetMargin}"></div></div>
+      <div class="two"><div><label>Warn before expiry (days)</label><input id="ed" type="number" min="1" value="${settings.expiryDays}"></div>
+      <div><label>Shopping list covers (days)</label><input id="cd" type="number" min="1" value="${settings.coverDays}"></div></div>
+      <label class="chk"><input type="checkbox" id="nt" ${settings.notify ? 'checked' : ''} ${perm === 'unsupported' ? 'disabled' : ''}> Phone notifications (status: ${perm})</label>
+      <button class="btn block" id="sv" style="margin-top:14px">${esc(t('Save'))}</button></div>
+    <div class="card"><h2>PIN lock &amp; helper mode</h2>
+      <div class="sub">${settings.pinHash ? 'A PIN is set. Opening the app asks for it. “Helper mode” lets a helper sell and do load/GCash without seeing costs, profit, reports or settings.' : 'Set a PIN so only you can see profit, costs and reports. Your helper can still sell in helper mode.'} This is a privacy lock, not encryption.</div>
+      <div class="row acts"><button class="btn alt" id="pin">${settings.pinHash ? 'Change PIN' : 'Set PIN'}</button>${settings.pinHash ? '<button class="btn bad" id="pinx">Remove PIN</button>' : ''}</div></div>
+    <div class="card"><h2>Backup (works offline)</h2>
+      <div class="sub">Last backup: ${settings.lastBackup ? new Date(settings.lastBackup).toLocaleString() : 'never'}. “Share backup” opens your phone’s share sheet — send it to Messenger, Viber, email or Google Drive.</div>
+      <div class="row acts"><button class="btn" id="shb" style="flex:1">Share backup</button><button class="btn alt" id="exj">Download</button></div>
+      <div class="row acts"><button class="btn alt" id="imj" style="flex:1">Restore backup</button><button class="btn alt" id="exc">Sales CSV</button></div>
+      <input type="file" id="file" accept="application/json" class="hide"></div>
+    <div class="card"><h2>Danger zone</h2><button class="btn bad block" id="wipe">Erase all data</button></div>`;
+  $('#lang').value = settings.lang;
+  $('#sv').onclick = async () => {
+    settings.lang = $('#lang').value; settings.currency = $('#cur').value || '₱'; settings.openingCash = num($('#oc').value);
+    settings.defaultLow = Math.max(0, Math.floor(num($('#dl').value))); settings.targetMargin = Math.min(90, Math.max(0, num($('#tm').value)));
+    settings.expiryDays = Math.max(1, Math.floor(num($('#ed').value))); settings.coverDays = Math.max(1, Math.floor(num($('#cd').value)));
+    const want = $('#nt').checked;
+    if (want && 'Notification' in window && Notification.permission !== 'granted') { const r = await Notification.requestPermission(); settings.notify = r === 'granted'; if (r !== 'granted') toast('Notifications were not allowed'); } else settings.notify = want;
+    saveSettings(); toast('Saved'); render();
+  };
+  $('#pin').onclick = pinDialog;
+  if ($('#pinx')) $('#pinx').onclick = () => { if (confirm('Remove the PIN lock?')) { settings.pinHash = ''; saveSettings(); ss.del('ss_role'); toast('PIN removed'); render(); } };
+  $('#shb').onclick = async () => { if (await shareFile(`stocksense-backup-${todayKey()}.json`, JSON.stringify(backupData()), 'application/json')) { settings.lastBackup = Date.now(); saveSettings(); render(); } };
+  $('#exj').onclick = () => { download(`stocksense-backup-${todayKey()}.json`, JSON.stringify(backupData()), 'application/json'); settings.lastBackup = Date.now(); saveSettings(); render(); };
+  $('#exc').onclick = () => {
+    const rows = [['date', 'time', 'item', 'qty', 'amount', 'cost', 'profit', 'payment', 'customer']].concat([...D.sales].sort((a, b) => a.ts - b.ts).map(x =>
+      [x.day, new Date(x.ts).toLocaleTimeString(), x.name, x.qty, saleAmt(x), x.qty * x.cost, saleAmt(x) - x.qty * x.cost, x.payType || 'cash', x.custId ? custName(x.custId) : '']));
+    download(`stocksense-sales-${todayKey()}.csv`, rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
+  };
+  $('#imj').onclick = () => $('#file').click();
+  $('#file').onchange = async e => {
+    try {
+      const d = JSON.parse(await e.target.files[0].text());
+      if (!Array.isArray(d.products)) throw 0;
+      if (!confirm('Replace ALL current data with this backup?')) return;
+      await clearAll();
+      for (const n of STORES) for (const row of d[n] || []) await put(n, row);
+      if (d.settings) { const keep = { pinHash: settings.pinHash, lastBackup: settings.lastBackup }; Object.assign(settings, DEF, d.settings, keep); saveSettings(); }
+      await load(); toast('Backup restored'); render();
+    } catch { toast('That file is not a valid backup'); }
+  };
+  $('#wipe').onclick = async () => { if (confirm('Erase everything? This cannot be undone.') && confirm('Really erase all items, sales, utang and records?')) { await clearAll(); await load(); render(); } };
+};
+function backupData() {
+  const s = { ...settings }; delete s.pinHash; delete s.lastBackup;
+  const o = { v: 2, settings: s }; STORES.forEach(n => o[n] = D[n]); return o;
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function shareFile(name, text, type) {
+  try {
+    const file = new File([text], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; }
+  } catch (e) { if (e.name === 'AbortError') return false; }
+  download(name, text, type); return true;
+}
+
+/* ---------- PIN lock & helper mode ---------- */
+async function hashPin(p) {
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ss|' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch { let h = 5381; for (const c of 'ss|' + p) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'x' + h; }
+}
+function pinDialog() {
+  openDlg(`<form method="dialog" id="pnf"><h3 style="margin-top:0">${settings.pinHash ? 'Change PIN' : 'Set PIN'}</h3>
+    <label>New PIN (4–6 digits)</label><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" required maxlength="6">
+    <label>Repeat PIN</label><input name="pin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" required maxlength="6">
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  $('#cn').onclick = () => dlg.close();
+  $('#pnf').onsubmit = async e => {
+    const f = new FormData(e.target);
+    if (f.get('pin') !== f.get('pin2')) { e.preventDefault(); toast('PINs do not match'); return; }
+    settings.pinHash = await hashPin(f.get('pin')); saveSettings(); ss.set('ss_role', 'owner'); toast('PIN set'); render();
+  };
+}
+function showLock() {
+  $('#lock')?.remove();
+  const o = document.createElement('div'); o.id = 'lock';
+  o.innerHTML = `<div class="box"><div style="font-size:42px">🔒</div><h2 style="margin:6px 0">StockSense</h2><div class="sub">Enter PIN</div>
+    <input id="lpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div id="lerr" class="neg" style="min-height:20px"></div>
+    <button class="btn block" id="lgo">Unlock</button><button class="btn alt block" id="lhelp" style="margin-top:10px">Helper mode (sell only)</button></div>`;
+  document.body.appendChild(o);
+  const enter = r => { role = r; ss.set('ss_role', r); o.remove(); view = r === 'helper' ? 'sell' : 'home'; start(); };
+  $('#lgo').onclick = async () => { if (await hashPin($('#lpin').value) === settings.pinHash) enter('owner'); else { $('#lerr').textContent = 'Wrong PIN'; $('#lpin').value = ''; } };
+  $('#lpin').onkeydown = e => { if (e.key === 'Enter') $('#lgo').click(); };
+  $('#lhelp').onclick = () => enter('helper');
+  setTimeout(() => $('#lpin')?.focus(), 50);
+}
+$('#lockBtn').onclick = () => { ss.del('ss_role'); role = null; $('#app').innerHTML = ''; showLock(); };
+
+/* ---------- barcode scanner (camera via BarcodeDetector; no library, works offline) ---------- */
+async function openScanner(onCode, onClose, hint) {
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) { toast('Camera scanning isn’t supported here. Use a USB/Bluetooth scanner or type the code.'); return; }
+  const ov = document.createElement('div'); ov.id = 'scan';
+  ov.innerHTML = `<video playsinline muted></video><div class="frame"></div><div class="bar"><span id="smsg">${esc(hint || 'Point at a barcode')}</span><button class="btn alt" id="sx">Done</button></div>`;
+  document.body.appendChild(ov);
+  let stream, stopped = false, lastCode = '', lastAt = 0;
+  const close = () => { if (stopped) return; stopped = true; stream?.getTracks().forEach(x => x.stop()); ov.remove(); onClose && onClose(); };
+  $('#sx', ov).onclick = close;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); }
+  catch { stopped = true; ov.remove(); toast('Camera permission was denied'); return; }
+  const v = $('video', ov); v.srcObject = stream; await v.play().catch(() => {});
+  let det; try { det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] }); } catch { det = new BarcodeDetector(); }
+  const tick = async () => {
+    if (stopped) return;
+    try {
+      const r = await det.detect(v);
+      if (r.length) {
+        const code = r[0].rawValue, now = Date.now();
+        if (code !== lastCode || now - lastAt > 1500) {
+          lastCode = code; lastAt = now; navigator.vibrate?.(50);
+          const res = onCode(code) || {};
+          if (res.msg) $('#smsg', ov).textContent = res.msg;
+          if (!res.keep) { close(); return; }
+        }
+      }
+    } catch { /* frame not ready */ }
+    setTimeout(tick, 150);
+  };
+  tick();
+}
+
+/* =====================================================================
+   DIALOGS
+   ===================================================================== */
+const dlg = $('#dlg');
+function openDlg(html) { dlg.innerHTML = html; dlg.showModal(); }
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+function productDialog(id, presetCode) {
+  const p = id ? D.products.find(x => x.id === id) : { name: '', unit: 'pcs', cost: '', price: '', qty: '', low: '', barcode: presetCode || '' };
+  const hist = (p.costHist || []).slice(-5).reverse();
+  openDlg(`<form method="dialog" id="pf"><h3 style="margin-top:0">${id ? 'Edit item' : 'New item'}</h3>
+    <label>Name</label><input name="name" required value="${esc(p.name)}">
+    <label>Barcode (optional)</label><div class="row"><input name="barcode" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="Scan or type"><button class="btn alt" type="button" id="bscan">📷</button></div>
+    <div class="two"><div><label>Selling unit (pcs, stick, pack, kg…)</label><input name="unit" value="${esc(p.unit || 'pcs')}"></div>
+    <div><label>${id ? 'Stock on hand' : 'Starting stock'}</label><input name="qty" type="number" step="1" min="0" required value="${p.qty}"></div></div>
+    <div class="two"><div><label>Cost per selling unit</label><input name="cost" type="number" step="any" min="0" required value="${p.cost}"></div>
+    <div><label>Selling price per unit</label><input name="price" type="number" step="any" min="0" required value="${p.price}"></div></div>
+    <div id="mg" class="sub"></div>
+    <details ${p.buyQty > 1 || p.bundleQty > 1 ? 'open' : ''}><summary>Tingi / bulk &amp; bundle (optional)</summary>
+      <div class="sub" style="margin-top:6px">Buy by the box or pack, sell by the piece. Example: 1 box = 12 packs, bulk cost ₱120 → cost per pack ₱10 automatically.</div>
+      <div class="two"><div><label>Bulk unit name</label><input name="buyUnit" placeholder="box, pack, sack" value="${esc(p.buyUnit || '')}"></div>
+      <div><label>Selling units per bulk</label><input name="buyQty" type="number" min="1" step="1" value="${p.buyQty || ''}"></div></div>
+      <label>Cost per bulk</label><input name="bulkCost" type="number" step="any" min="0" value="${p.bulkCost || ''}">
+      <div class="two"><div><label>Bundle: quantity</label><input name="bundleQty" type="number" min="2" step="1" placeholder="3" value="${p.bundleQty || ''}"></div>
+      <div><label>Bundle: total price</label><input name="bundlePrice" type="number" min="0" step="any" placeholder="10" value="${p.bundlePrice || ''}"></div></div></details>
+    <div class="two"><div><label>Alert at (blank = ${settings.defaultLow})</label><input name="low" type="number" min="0" value="${p.low ?? ''}"></div>
+    <div><label>Expiry date (optional)</label><input name="expiry" type="date" value="${esc(p.expiry || '')}"></div></div>
+    <label class="chk"><input type="checkbox" name="fav" ${p.fav ? 'checked' : ''}> ⭐ Show as quick-sell button</label>
+    ${hist.length ? `<div class="sub" style="margin-top:8px">Cost history: ${hist.map(h => `${fmtDate(dayKey(h.ts))} ${money(h.cost)}`).join(' · ')}</div>` : ''}
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button>${id ? '<button class="btn bad" type="button" id="rm">Delete</button>' : ''}<button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  const F = n => $(`#pf [name=${n}]`);
+  const upd = () => { const c = num(F('cost').value), pr = num(F('price').value); $('#mg').innerHTML = pr ? `Margin ${pct((pr - c) / pr * 100)}${(pr - c) / pr * 100 < settings.targetMargin && c ? ` — to reach ${settings.targetMargin}% price it at ${money(suggestPrice(c))}` : ''}` : ''; };
+  const fromBulk = () => { const b = num(F('bulkCost').value), q = num(F('buyQty').value); if (b > 0 && q > 1) { F('cost').value = r4(b / q); } upd(); };
+  ['cost', 'price'].forEach(n => F(n).oninput = upd); F('bulkCost').oninput = fromBulk; F('buyQty').oninput = fromBulk; upd();
+  $('#cn').onclick = () => dlg.close();
+  $('#bscan').onclick = () => openScanner(code => { F('barcode').value = code; return { keep: false }; });
+  F('barcode').onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
+  if (id) $('#rm').onclick = async () => { if (confirm('Delete this item? Past sales are kept.')) { await del('products', id); D.products = D.products.filter(x => x.id !== id); dlg.close(); render(); } };
+  $('#pf').onsubmit = async e => {
+    const f = new FormData(e.target), code = f.get('barcode').trim();
+    const dupe = code && D.products.find(x => x.barcode === code && x.id !== p.id);
+    if (dupe) { e.preventDefault(); toast(`Barcode already used by ${dupe.name}`); return; }
+    const buyQty = Math.floor(num(f.get('buyQty'))), bulkCost = num(f.get('bulkCost'));
+    let cost = num(f.get('cost')); if (bulkCost > 0 && buyQty > 1) cost = r4(bulkCost / buyQty);
+    const rec = { ...p, id: p.id || uid(), barcode: code, name: f.get('name').trim(), cost, price: num(f.get('price')),
+      qty: Math.max(0, Math.floor(num(f.get('qty')))), unit: f.get('unit').trim() || 'pcs', fav: f.get('fav') === 'on' };
+    const low = f.get('low'); if (low === '') delete rec.low; else rec.low = Math.max(0, Math.floor(num(low)));
+    const ex = f.get('expiry'); if (ex) rec.expiry = ex; else delete rec.expiry;
+    if (buyQty > 1) { rec.buyQty = buyQty; rec.buyUnit = f.get('buyUnit').trim() || 'box'; if (bulkCost > 0) rec.bulkCost = bulkCost; else delete rec.bulkCost; } else { delete rec.buyQty; delete rec.buyUnit; delete rec.bulkCost; }
+    const bq = Math.floor(num(f.get('bundleQty'))), bp = num(f.get('bundlePrice'));
+    if (bq > 1 && bp > 0) { rec.bundleQty = bq; rec.bundlePrice = bp; } else { delete rec.bundleQty; delete rec.bundlePrice; }
+    const h = rec.costHist ? [...rec.costHist] : []; if (!h.length || h[h.length - 1].cost !== rec.cost) h.push({ ts: Date.now(), cost: rec.cost }); rec.costHist = h.slice(-20);
+    await put('products', rec);
+    const i = D.products.findIndex(x => x.id === rec.id); if (i >= 0) D.products[i] = rec; else D.products.push(rec);
+    D.products.sort((a, b) => a.name.localeCompare(b.name));
+    if (isLow(rec) || isOut(rec)) notifyLow([rec]);
+    render();
+  };
+}
+
+function restockDialog(id) {
+  const p = D.products.find(x => x.id === id), bulk = (p.buyQty || 0) > 1, u = unitOf(p), bu = p.buyUnit || 'box';
+  openDlg(`<form method="dialog" id="rf"><h3 style="margin-top:0">Restock ${esc(p.name)}</h3><div class="sub">Now: ${esc(fmtQty(p))}</div>
+    ${bulk ? `<div class="two"><div><label>${esc(bu)} received</label><input id="rb" type="number" min="0" step="1"></div><div><label>+ loose ${esc(u)}</label><input id="rl" type="number" min="0" step="1"></div></div>
+      <label>Cost per ${esc(bu)} (${p.buyQty} ${esc(u)} each)</label><input id="rc" type="number" step="any" min="0" value="${p.bulkCost || ''}">`
+    : `<label>Quantity received (${esc(u)})</label><input id="rq" type="number" min="1" step="1" required>
+      <label>Cost per ${esc(u)} (current ${money(p.cost)})</label><input id="rc" type="number" step="any" min="0" value="${p.cost}">`}
+    <label>Total paid</label><input id="rt" type="number" step="any" min="0">
+    <label class="chk"><input type="checkbox" id="rd" checked> Paid from the cash drawer</label>
+    <label>Expiry date of this batch (optional)</label><input id="rx" type="date">
+    <div id="rinfo" class="sub" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">Add to stock</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  let touched = false;
+  const calc = () => {
+    const rc = num($('#rc').value);
+    const units = bulk ? Math.floor(num($('#rb').value)) * p.buyQty + Math.floor(num($('#rl').value)) : Math.floor(num($('#rq').value));
+    const unitCost = rc > 0 ? (bulk ? rc / p.buyQty : rc) : p.cost;
+    const total = bulk ? Math.floor(num($('#rb').value)) * rc + Math.floor(num($('#rl').value)) * unitCost : units * rc;
+    return { units, unitCost, total };
+  };
+  const upd = () => {
+    const c = calc(); if (!touched) $('#rt').value = c.total ? Math.round(c.total * 100) / 100 : '';
+    const m = p.price ? (p.price - c.unitCost) / p.price * 100 : 0;
+    $('#rinfo').innerHTML = c.units ? `Adds <b>${c.units} ${esc(u)}</b> · cost per ${esc(u)} <b>${money(c.unitCost)}</b>${c.unitCost > p.cost + 1e-9 ? ' <span class="neg">(↑ was ' + money(p.cost) + ')</span>' : ''} · margin <b>${pct(m)}</b>` : '';
+  };
+  ['rb', 'rl', 'rq', 'rc'].forEach(n => { const el = $('#' + n); if (el) el.oninput = upd; });
+  $('#rt').oninput = () => { touched = true; };
+  $('#cn').onclick = () => dlg.close();
+  $('#rf').onsubmit = async e => {
+    const c = calc(); if (c.units <= 0) { e.preventDefault(); toast('Enter the quantity received'); return; }
+    const oldQty = p.qty, rc = num($('#rc').value), ts = Date.now();
+    if (rc > 0) {
+      const nc = r4(bulk ? rc / p.buyQty : rc);
+      if (bulk) p.bulkCost = rc;
+      if (Math.abs(nc - p.cost) > 1e-9) { p.cost = nc; p.costHist = [...(p.costHist || []), { ts, cost: nc }].slice(-20); }
+    }
+    p.qty += c.units;
+    const nx = $('#rx').value; if (nx) p.expiry = (oldQty > 0 && p.expiry && p.expiry < nx) ? p.expiry : nx;
+    await put('products', p);
+    const total = num($('#rt').value);
+    if (total > 0) { const rec = { id: uid(), productId: p.id, name: p.name, qty: c.units, total, cash: $('#rd').checked, ts, day: dayKey(ts) }; await put('purchases', rec); D.purchases.push(rec); }
+    toast('Stock updated ✔'); render();
+    if (p.price && marginOf(p) < settings.targetMargin) {
+      const sp = suggestPrice(p.cost);
+      setTimeout(() => { if (sp > p.price && confirm(`${p.name}: margin is now ${pct(marginOf(p))} (target ${settings.targetMargin}%). Raise the price from ${money(p.price)} to ${money(sp)}?`)) { p.price = sp; put('products', p).then(render); } }, 300);
+    }
+  };
+}
+
+function expenseDialog(day) {
+  day = day || todayKey();
+  openDlg(`<form method="dialog" id="ef"><h3 style="margin-top:0">Add expense</h3>
+    <label>What for? (rent, electricity, fare…)</label><input name="note">
+    <label>Amount</label><input name="amount" type="number" inputmode="decimal" step="any" min="0.01" required>
+    <label>Date</label><input name="day" type="date" value="${day}" max="${todayKey()}" required>
+    <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
+  $('#cn').onclick = () => dlg.close();
+  $('#ef').onsubmit = async e => {
+    const f = new FormData(e.target);
+    const rec = { id: uid(), note: f.get('note').trim(), amount: num(f.get('amount')), day: f.get('day'), ts: Date.now() };
+    await put('expenses', rec); D.expenses.push(rec); render();
+  };
+}
+
+/* ---------- boot ---------- */
+function netStatus() { $('#net').textContent = navigator.onLine ? 'online' : 'offline · saved on device'; }
+window.addEventListener('online', netStatus); window.addEventListener('offline', netStatus);
+function start() { render(); expiryNotifyOnce(); }
+function fatal(msg) {
+  $('#app').innerHTML = `<div class="card"><h2>Can’t start</h2><p>${msg}</p>
+    <p class="sub">StockSense stores your data inside the browser, so it must be opened from a web address (https:// or http://localhost), not by double-clicking the file or opening it from a file manager or a zip preview.</p>
+    <p class="sub"><b>Easiest fixes:</b><br>1. Extract the zip first.<br>2. On a computer: run <code>python3 -m http.server 8080</code> in the folder and open <code>http://localhost:8080</code>.<br>3. On a phone: upload the folder to a free static host (GitHub Pages, Netlify, Cloudflare Pages) and open that link in Chrome.</p></div>`;
+}
+window.addEventListener('error', e => { if (!role && !$('#lock')) fatal('Something went wrong while loading: ' + esc(e.message)); });
+(async function init() {
+  try {
+    if (!window.indexedDB) throw new Error('This browser has no local database (IndexedDB) available for this page.');
+    if (location.protocol === 'content:') throw new Error('This page was opened from a file manager (content://), which Android does not allow to store data.');
+    db = await Promise.race([openDB(), new Promise((_, rej) => setTimeout(() => rej(new Error('The browser did not allow this page to open its local database.')), 4000))]);
+    navigator.storage?.persist?.();
+    await load(); netStatus();
+    role = ss.get('ss_role') || (settings.pinHash ? null : 'owner');
+    if (role) start(); else showLock();
+  } catch (e) { fatal(esc(e && e.message || String(e))); return; }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
