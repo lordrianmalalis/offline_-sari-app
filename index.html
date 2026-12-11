@@ -3,107 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#f3f6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1110" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>StockSense</title>
 <style>
 :root{
-  --bg:#f4f6f5;--card:#fff;--ink:#14231f;--muted:#5d6f69;--line:#dde5e2;
-  --brand:#0f766e;--brand-ink:#fff;--warn:#b45309;--warn-bg:#fef3c7;
-  --bad:#b91c1c;--bad-bg:#fee2e2;--good:#047857;--good-bg:#d1fae5;
+  --bg:#f3f6f5;--card:#ffffff;--card-2:#eef2f0;--ink:#0e1b18;--muted:#62736d;--line:#e2e9e6;
+  --brand:#0b7569;--brand-ink:#ffffff;--brand-soft:#dff2ee;--ring:rgba(11,117,105,.22);
+  --warn:#9a5a06;--warn-bg:#fcefd0;--bad:#b3261e;--bad-bg:#fce8e6;--good:#087554;--good-bg:#dbf4e9;
+  --hero-a:#0a6a5f;--hero-b:#13957f;--glass:rgba(243,246,245,.82);
+  --shadow:0 1px 2px rgba(14,40,34,.05),0 10px 24px -14px rgba(14,40,34,.22);
+  --r:18px;color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0e1513;--card:#17211e;--ink:#e6efec;--muted:#93a7a0;--line:#26332f;
-  --brand:#2dd4bf;--brand-ink:#04211d;--warn:#fbbf24;--warn-bg:#3a2d0a;--bad:#f87171;--bad-bg:#3b1414;--good:#34d399;--good-bg:#0b3326}
+  :root{--bg:#0a1110;--card:#121b18;--card-2:#19241f;--ink:#e7f0ed;--muted:#8da39b;--line:#22302b;
+  --brand:#38d6c0;--brand-ink:#03211c;--brand-soft:#11322d;--ring:rgba(56,214,192,.28);
+  --warn:#f1b449;--warn-bg:#33270b;--bad:#ff8c82;--bad-bg:#3a1613;--good:#52deae;--good-bg:#0d3426;
+  --hero-a:#0c4a43;--hero-b:#0f6f62;--glass:rgba(10,17,16,.82);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px -16px rgba(0,0,0,.65);color-scheme:dark}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
-header{position:sticky;top:0;z-index:5;background:var(--brand);color:var(--brand-ink);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(12px + env(safe-area-inset-top))}
-header h1{margin:0;font-size:18px;letter-spacing:.2px;flex:1}
-#net{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.2)}
-#lockBtn{background:rgba(255,255,255,.2);border:0;color:inherit;border-radius:99px;padding:3px 10px;font-size:15px}
-main{max-width:720px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat .v{font-size:21px;font-weight:700}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  font-variant-numeric:tabular-nums;padding-bottom:calc(100px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.i{flex:none;display:inline-block;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--bg);background:var(--glass);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid var(--line);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;display:grid;place-items:center;flex:none}
+header h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);padding:5px 10px;border-radius:99px;background:var(--card-2);white-space:nowrap}
+.net i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.net.off i{background:var(--warn)}
+.iconbtn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.iconbtn:active{transform:scale(.95)}
+
+main{max-width:720px;margin:0 auto;padding:16px 14px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.card.tap{cursor:pointer;transition:transform .12s}
+.card.tap:active{transform:scale(.99)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .v{font-size:21px;font-weight:700;letter-spacing:-.02em}
 .stat .l{font-size:12px;color:var(--muted)}
 .pos{color:var(--good)}.neg{color:var(--bad)}
 .muted{color:var(--muted);font-size:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;background:none;border:0;padding:9px 1px 8px;color:var(--muted);font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-width:0}
-nav button .ic{font-size:19px;line-height:1}
-nav button.on{color:var(--brand);font-weight:700}
-nav .badge{position:absolute;top:3px;left:calc(50% + 8px);background:var(--bad);color:#fff;border-radius:99px;font-size:10px;min-width:16px;padding:0 4px;text-align:center}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;background:var(--brand);color:var(--brand-ink);cursor:pointer}
-.btn:disabled{opacity:.45}
-.btn.alt{background:transparent;color:var(--brand);border:1px solid var(--line)}
+
+/* hero */
+.hero{background:linear-gradient(140deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:12px;
+  box-shadow:0 18px 36px -20px rgba(8,90,78,.7);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;opacity:.85;position:relative;z-index:1}
+.hero-label{margin-top:18px;font-size:13px;opacity:.85;position:relative;z-index:1}
+.hero-num{font-size:40px;line-height:1.1;font-weight:750;letter-spacing:-.03em;position:relative;z-index:1}
+.hero-num.neg{color:#ffd3cf}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);position:relative;z-index:1}
+.hero-grid div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hero-grid div+div{padding-left:12px;border-left:1px solid rgba(255,255,255,.18)}
+.hero-grid b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.hero-grid span{font-size:11.5px;opacity:.8}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.qa .btn{flex-direction:column;gap:6px;min-height:72px;padding:12px 6px;font-size:13px;border-radius:16px;text-align:center;line-height:1.2}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-of-type{border-bottom:0}
+.kv span{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+.chip:active{transform:scale(.97);background:var(--card-2)}
+.chip .i{color:var(--brand)}
+
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--glass);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);
+  border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;padding:2px 0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-width:0;cursor:pointer}
+nav button .ic{width:54px;height:30px;border-radius:99px;display:grid;place-items:center;transition:background .2s,color .2s}
+nav button.on{color:var(--brand)}
+nav button.on .ic{background:var(--brand-soft)}
+nav button:active .ic{transform:scale(.94)}
+nav .badge{position:absolute;top:-2px;left:calc(50% + 8px);background:var(--bad);color:#fff;border-radius:99px;font-size:10px;font-weight:700;min-width:17px;padding:1px 5px;text-align:center;border:2px solid var(--bg)}
+@media (min-width:760px){
+  nav{left:50%;right:auto;width:min(560px,calc(100% - 32px));transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding-bottom:6px}
+}
+
+/* forms */
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px var(--ring);background:var(--card)}
+input::placeholder{color:var(--muted);opacity:.8}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a9b95' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+input[type=checkbox]{accent-color:var(--brand)}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+.search{position:relative;flex:1;min-width:0}
+.search .i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{padding-left:38px}
+.search.mb{margin-bottom:12px}
+.bar{margin-bottom:12px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;min-height:44px;font:inherit;font-weight:650;background:var(--brand);color:var(--brand-ink);cursor:pointer;
+  transition:transform .1s,background .15s,box-shadow .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.alt .i{color:var(--brand)}
+.btn.alt:active{background:var(--card-2)}
+.btn.ghost{background:transparent;color:var(--brand);border:0}
 .btn.bad{background:var(--bad-bg);color:var(--bad)}
-.btn.sm{padding:6px 10px;font-size:13px}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:13px;border-radius:10px}
 .btn.block{width:100%}
+.btn.back{margin:-4px 0 8px -8px;padding:6px 10px 6px 6px}
 .row{display:flex;align-items:center;gap:10px}
 .row.sp{justify-content:space-between}
-.acts{margin-top:8px;flex-wrap:wrap;gap:6px}
-.item{padding:10px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border-bottom:0}
-.item .nm{font-weight:600}
-.item .sub,.sub{font-size:12px;color:var(--muted)}
-.menu{cursor:pointer;padding:14px 0}
-.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--good-bg);color:var(--good);white-space:nowrap}
+.acts{margin-top:10px;flex-wrap:wrap;gap:8px}
+
+/* lists */
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0;padding-bottom:2px}
+.item:first-child{padding-top:2px}
+.item .nm{font-weight:650;display:flex;align-items:center;gap:6px}
+.item .sub,.sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+.fav{color:#d99a0b;display:inline-flex}
+.menu{cursor:pointer;padding:12px 0;color:var(--ink)}
+.menu>.i{color:var(--muted)}
+.mi{display:flex;align-items:center;gap:12px;font-weight:600}
+.mic{width:38px;height:38px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--good-bg);color:var(--good);white-space:nowrap}
 .pill.low{background:var(--warn-bg);color:var(--warn)}
 .pill.out{background:var(--bad-bg);color:var(--bad)}
-.alert{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600;cursor:pointer}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;vertical-align:1px}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.alert{display:flex;align-items:center;gap:10px;background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.3}
+.alert span{flex:1}
 .alert.out{background:var(--bad-bg);color:var(--bad)}
-.step{display:flex;align-items:center;gap:6px}
-.step button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
-.step span{min-width:26px;text-align:center;font-weight:700}
-.empty{text-align:center;color:var(--muted);padding:24px 8px}
-dialog{border:0;border-radius:16px;padding:16px;width:min(460px,92vw);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+.alert:active{opacity:.85}
+.step{display:flex;align-items:center;gap:4px;background:var(--card-2);border-radius:12px;padding:3px}
+.step button{width:34px;height:34px;border-radius:10px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.step button:active{transform:scale(.92)}
+.step button:disabled{opacity:.4}
+.step span{min-width:28px;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+
+/* dialogs */
+dialog{border:0;border-radius:24px;padding:20px 18px calc(18px + env(safe-area-inset-bottom));width:min(480px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 30px 70px -20px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(6,14,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.2,1)}
+dialog h3{margin:0 0 6px;font-size:19px;font-weight:700;letter-spacing:-.015em}
+@keyframes sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (max-width:600px){
+  dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0}
+  dialog::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:var(--line);margin:-8px auto 14px}
+}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fab{position:fixed;right:16px;bottom:88px;z-index:5;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:13px 18px}
-.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:6px}
-.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--muted)}
-.bars .b i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--brand);min-height:2px}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;border-radius:99px;box-shadow:0 12px 26px -8px rgba(8,90,78,.55);padding:12px 20px 12px 16px}
+@media (min-width:760px){.fab{bottom:96px}}
+
+/* chart */
+.bars{display:flex;align-items:flex-end;gap:10px;height:128px;margin-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;font-weight:600;color:var(--muted);gap:6px}
+.bars .b i{display:block;width:100%;max-width:38px;border-radius:8px 8px 4px 4px;background:var(--brand);opacity:.38;min-height:3px;transition:height .3s}
+.bars .b.now{color:var(--ink)}
+.bars .b.now i{opacity:1}
 .bars .b i.n{background:var(--bad)}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:90vw;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;z-index:90;max-width:90vw;text-align:center;font-weight:600;font-size:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);animation:toast .22s ease}
+@keyframes toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .hide{display:none!important}
+
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+tr:last-child td{border-bottom:0}
 td:first-child,th:first-child{text-align:left}
-th{color:var(--muted);font-weight:600;font-size:12px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{position:relative;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:64px}
+th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+tr[data-day]:active{background:var(--card-2)}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{position:relative;border:1px solid var(--line);background:var(--card-2);color:var(--ink);border-radius:14px;padding:12px 6px;font:inherit;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-height:70px;cursor:pointer;transition:transform .1s,border-color .15s}
+.tile:active{transform:scale(.96)}
 .tile b{font-size:13px;line-height:1.15;text-align:center}
 .tile span{font-size:12px;color:var(--muted)}
-.tile i{position:absolute;top:-6px;right:-6px;background:var(--brand);color:var(--brand-ink);border-radius:99px;min-width:22px;text-align:center;font-style:normal;font-size:12px;font-weight:700;padding:1px 5px}
+.tile i{position:absolute;top:-7px;right:-7px;background:var(--brand);color:var(--brand-ink);border-radius:99px;min-width:24px;text-align:center;font-style:normal;font-size:12px;font-weight:700;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .tile:disabled{opacity:.4}
-.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:12px 0 4px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px;font-weight:500;margin:14px 0 4px}
 .chk input{width:20px;height:20px;flex:none}
-.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.seg button{flex:1;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px}
-.seg button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.wal{text-align:center}
-.wal .v{font-size:20px;font-weight:700}
-details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--brand)}
+
+.seg{display:flex;gap:4px;margin-bottom:12px;background:var(--card-2);padding:4px;border-radius:14px}
+.seg button{flex:1;padding:9px 8px;border:0;background:transparent;color:var(--muted);border-radius:11px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--card);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wal{text-align:center;padding:6px 0}
+.wal .v{font-size:23px;font-weight:700;letter-spacing:-.02em}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card-2)}
+summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--brand)}
+
+/* checkout bar */
+.checkout{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;gap:8px}
+.checkout .btn.block{justify-content:space-between;min-height:52px;font-size:15px;border-radius:16px;box-shadow:0 14px 28px -10px rgba(8,90,78,.6)}
+.checkout .btn.bad{min-height:52px;width:52px;padding:0;border-radius:16px;flex:none}
+.checkout .cnt{font-weight:600;opacity:.9}
+
+/* scanner */
 #scan{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}
 #scan video{flex:1;width:100%;object-fit:cover;min-height:0}
-#scan .frame{position:absolute;left:50%;top:38%;width:76%;max-width:420px;height:130px;transform:translate(-50%,-50%);border:3px solid #2dd4bf;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
-#scan .bar{padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#111;color:#fff;display:flex;gap:10px;align-items:center}
+#scan .frame{position:absolute;left:50%;top:38%;width:76%;max-width:420px;height:130px;transform:translate(-50%,-50%);border:3px solid #38d6c0;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none}
+#scan .bar{padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:#0c1311;color:#fff;display:flex;gap:10px;align-items:center;margin:0}
 #scan .bar #smsg{flex:1;font-weight:600}
+
+/* lock screen */
 #lock{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 #lock .box{width:min(340px,100%);text-align:center}
-#lock input{text-align:center;font-size:22px;letter-spacing:6px;margin:14px 0}
-@media print{header,nav,.fab,.btn{display:none!important}body{padding:0}}
+#lock .lockic{width:68px;height:68px;border-radius:22px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 14px}
+#lock h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+#lock input{text-align:center;font-size:24px;letter-spacing:10px;margin:16px 0 6px;padding:14px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,nav,.fab,.btn,.chip,.checkout{display:none!important}body{padding:0;background:#fff}.card{box-shadow:none}}
 </style>
 </head>
 <body>
-<header><h1>📦 StockSense</h1><button id="lockBtn" class="hide" title="Lock">🔒</button><span id="net">online</span></header>
+<header><div class="brand"><span class="logo"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><h1>StockSense</h1></div><span id="net" class="net"><i></i><b>Online</b></span><button id="lockBtn" class="iconbtn hide" title="Lock" aria-label="Lock"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></header>
 <main id="app"><div class="card empty">Loading StockSense…</div></main>
 <nav id="nav"></nav>
 <dialog id="dlg"></dialog>
@@ -123,6 +249,38 @@ const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const r4 = n => Math.round(n * 10000) / 10000;
 
+/* ---------- icons (inline SVG, inherit text colour) ---------- */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  save: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 14v4M8 21h8M9 18h6"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14.5" r="1.2"/>',
+  calc: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/>',
+  sliders: '<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>',
+  chevL: '<path d="m15 6-6 6 6 6"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
+};
+const ic = (n, s = 20) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const noPlus = s => String(s).replace(/^\+\s*/, '');
+
 const _safe = (f, d) => { try { return f(); } catch { return d; } };
 const ls = { get: k => _safe(() => localStorage.getItem(k), null), set: (k, v) => _safe(() => localStorage.setItem(k, v)) };
 const ss = { get: k => _safe(() => sessionStorage.getItem(k), null), set: (k, v) => _safe(() => sessionStorage.setItem(k, v)), del: k => _safe(() => sessionStorage.removeItem(k)) };
@@ -141,7 +299,7 @@ const LANG = {
     'Cash':'Cash','Confirm sale':'Kumpirmahin ang benta','Cancel':'Kanselahin','Save':'I-save','Shopping list':'Listahan ng bibilhin',
     '+ Item':'+ Paninda','Out':'Ubos','Reports':'Mga ulat','Best sellers & slow movers':'Pinakamabenta at mabagal','Capital':'Puhunan',
     'Cash count':'Bilang ng pera','Losses & own use':'Nasira, nawala, gamit sa bahay','Settings & backup':'Settings at backup','Back':'Balik',
-    'Record payment':'Magtala ng bayad','+ Customer':'+ Customer','Restock':'+Stock','Edit':'Baguhin','Loss':'Nasira','All stocked up ✅':'Sapat pa ang paninda ✅',
+    'Record payment':'Magtala ng bayad','+ Customer':'+ Customer','Restock':'+Stock','Edit':'Baguhin','Loss':'Nasira','All stocked up':'Sapat pa ang paninda',
     'Customers':'Mga customer','Balance':'Utang','Wallets':'Wallet','Today’s profit':'Tubo ngayon','Language':'Wika' },
   ceb: { 'Today':'Karon','Sell':'Baligya','Stock':'Paninda','Utang':'Utang','Load':'Load/GCash','More':'Uban pa',
     'Sales':'Baligya','Net profit':'Ganansya','Gross margin':'Gross margin','Net margin':'Net margin','Cash sales':'Baligya (cash)','On utang':'Sa utang',
@@ -151,7 +309,7 @@ const LANG = {
     'Cash':'Cash','Confirm sale':'Kumpirmaha ang baligya','Cancel':'Kanselahon','Save':'I-save','Shopping list':'Lista sa paliton',
     '+ Item':'+ Paninda','Out':'Naubos','Reports':'Mga report','Best sellers & slow movers':'Pinakabaligya ug hinay','Capital':'Puhunan',
     'Cash count':'Ihap sa kwarta','Losses & own use':'Nasira, nawala, gamit sa balay','Settings & backup':'Settings ug backup','Back':'Balik',
-    'Record payment':'Isulat ang bayad','+ Customer':'+ Suki','Restock':'+Stock','Edit':'Usba','Loss':'Nasira','All stocked up ✅':'Igo pa ang paninda ✅',
+    'Record payment':'Isulat ang bayad','+ Customer':'+ Suki','Restock':'+Stock','Edit':'Usba','Loss':'Nasira','All stocked up':'Igo pa ang paninda',
     'Customers':'Mga suki','Balance':'Utang','Wallets':'Wallet','Today’s profit':'Ganansya karon','Language':'Pinulongan' }
 };
 const t = k => (LANG[settings.lang] || {})[k] || k;
@@ -293,13 +451,13 @@ function expiryNotifyOnce() {
 }
 
 /* ---------- shell: nav, routing ---------- */
-const OWNER_TABS = [['home', '🏠', 'Today'], ['sell', '🛒', 'Sell'], ['stock', '📦', 'Stock'], ['utang', '📒', 'Utang'], ['svc', '📱', 'Load'], ['more', '⚙️', 'More']];
-const HELPER_TABS = [['sell', '🛒', 'Sell'], ['svc', '📱', 'Load']];
+const OWNER_TABS = [['home', 'home', 'Today'], ['sell', 'cart', 'Sell'], ['stock', 'box', 'Stock'], ['utang', 'book', 'Utang'], ['svc', 'phone', 'Load'], ['more', 'grid', 'More']];
+const HELPER_TABS = [['sell', 'cart', 'Sell'], ['svc', 'phone', 'Load']];
 const TAB_OF = { reports: 'more', best: 'more', capital: 'more', count: 'more', losses: 'more', settings: 'more', shop: 'stock', cust: 'utang' };
 function renderNav() {
   const tabs = role === 'helper' ? HELPER_TABS : OWNER_TABS, n = alerts().length + expiring().length, cur = TAB_OF[view] || view;
-  $('#nav').innerHTML = tabs.map(([id, ic, lb]) =>
-    `<button data-v="${id}" class="${cur === id ? 'on' : ''}"><span class="ic">${ic}</span>${esc(t(lb))}${id === 'stock' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+  $('#nav').innerHTML = tabs.map(([id, icn, lb]) =>
+    `<button data-v="${id}" class="${cur === id ? 'on' : ''}"><span class="ic">${ic(icn, 22)}</span>${esc(t(lb))}${id === 'stock' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
   $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; search = ''; render(); window.scrollTo(0, 0); } };
   $('#lockBtn').classList.toggle('hide', !settings.pinHash);
 }
@@ -310,7 +468,7 @@ function render() {
   renderNav(); VIEWS[view]();
 }
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { view = g.dataset.go; search = ''; render(); window.scrollTo(0, 0); } });
-const backBtn = to => `<button class="btn alt sm" data-go="${to}" style="margin-bottom:12px">← ${esc(t('Back'))}</button>`;
+const backBtn = to => `<button class="btn ghost sm back" data-go="${to}">${ic('chevL', 18)}${esc(t('Back'))}</button>`;
 function bindSearch(fn) {
   const q = $('#q'); if (!q) return;
   q.oninput = () => { search = q.value; fn(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
@@ -320,11 +478,11 @@ function bindSearch(fn) {
 function banners() {
   let h = '';
   const a = alerts(), out = a.filter(isOut).length;
-  if (a.length) h += `<div class="alert ${out ? 'out' : ''}" data-go="shop">⚠️ ${a.length} item${a.length > 1 ? 's' : ''} need restocking${out ? ` (${out} out)` : ''} — ${esc(t('Shopping list'))} ›</div>`;
+  if (a.length) h += `<div class="alert ${out ? 'out' : ''}" data-go="shop">${ic('alert', 18)}<span>${a.length} item${a.length > 1 ? 's' : ''} need restocking${out ? ` (${out} out)` : ''} · ${esc(t('Shopping list'))}</span>${ic('chevR', 16)}</div>`;
   const ex = expiring();
-  if (ex.length) h += `<div class="alert ${ex.some(p => expState(p) === 'expired') ? 'out' : ''}" data-go="stock">⏰ ${ex.length} item${ex.length > 1 ? 's' : ''} expired or expiring soon</div>`;
+  if (ex.length) h += `<div class="alert ${ex.some(p => expState(p) === 'expired') ? 'out' : ''}" data-go="stock">${ic('clock', 18)}<span>${ex.length} item${ex.length > 1 ? 's' : ''} expired or expiring soon</span>${ic('chevR', 16)}</div>`;
   if ((D.sales.length || D.products.length) && Date.now() - settings.lastBackup > 7 * 864e5)
-    h += `<div class="alert" data-go="settings">💾 Back up your data — last backup ${settings.lastBackup ? Math.floor((Date.now() - settings.lastBackup) / 864e5) + ' days ago' : 'never'}</div>`;
+    h += `<div class="alert" data-go="settings">${ic('save', 18)}<span>Back up your data · last backup ${settings.lastBackup ? Math.floor((Date.now() - settings.lastBackup) / 864e5) + ' days ago' : 'never'}</span>${ic('chevR', 16)}</div>`;
   return h;
 }
 
@@ -332,10 +490,10 @@ function banners() {
 const pillFor = p => `<span class="pill ${isOut(p) ? 'out' : isLow(p) ? 'low' : ''}">${isOut(p) ? esc(t('Out')) : esc(fmtQty(p))}</span>`;
 function itemRow(p) {
   const m = marginOf(p), ex = expState(p), h = p.costHist || [], up = h.length > 1 && h[h.length - 1].cost > h[h.length - 2].cost;
-  return `<div class="item"><div class="row sp"><div class="nm">${p.fav ? '⭐ ' : ''}${esc(p.name)}</div>${pillFor(p)}</div>
-    <div class="sub">${money(p.price)}/${esc(unitOf(p))} · cost ${money(p.cost)}${up ? ` ↑ (was ${money(h[h.length - 2].cost)})` : ''} · ${pct(m)}${m < settings.targetMargin ? ' ⚠️ low margin' : ''}${p.bundleQty > 1 ? ` · ${p.bundleQty} for ${money(p.bundlePrice)}` : ''}</div>
-    <div class="sub">alert at ${lowOf(p)}${p.barcode ? ' · ▮ ' + esc(p.barcode) : ''}</div>
-    ${p.expiry ? `<div class="sub ${ex ? 'neg' : ''}">Expires ${fmtDate(p.expiry)}${ex === 'expired' ? ' — EXPIRED' : ex === 'soon' ? ` (${daysTo(p.expiry)} days)` : ''}</div>` : ''}
+  return `<div class="item"><div class="row sp"><div class="nm">${p.fav ? `<span class="fav">${ic('star', 14)}</span>` : ''}${esc(p.name)}</div>${pillFor(p)}</div>
+    <div class="sub">${money(p.price)}/${esc(unitOf(p))} · cost ${money(p.cost)}${up ? ` (up from ${money(h[h.length - 2].cost)})` : ''} · ${pct(m)} margin${m < settings.targetMargin ? ' <span class="tag warn">Low margin</span>' : ''}${p.bundleQty > 1 ? ` · ${p.bundleQty} for ${money(p.bundlePrice)}` : ''}</div>
+    <div class="sub">Alert at ${lowOf(p)}${p.barcode ? ' · ' + esc(p.barcode) : ''}</div>
+    ${p.expiry ? `<div class="sub ${ex ? 'neg' : ''}">Expires ${fmtDate(p.expiry)}${ex === 'expired' ? ' · Expired' : ex === 'soon' ? ` (${daysTo(p.expiry)} days)` : ''}</div>` : ''}
     <div class="row acts"><button class="btn sm alt" data-restock="${p.id}">${esc(t('Restock'))}</button><button class="btn sm alt" data-edit="${p.id}">${esc(t('Edit'))}</button><button class="btn sm alt" data-loss="${p.id}">${esc(t('Loss'))}</button></div></div>`;
 }
 function bindStockButtons() {
@@ -352,23 +510,33 @@ VIEWS.home = function () {
   const series = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return { d, v: dayStats(dayKey(d)).net }; });
   const max = Math.max(1, ...series.map(x => Math.abs(x.v)));
   const a = alerts().slice(0, 4), ex = expiring().slice(0, 4), owed = totalUtang();
+  const owing = D.customers.filter(c => balanceOf(c.id) > 0.004).length;
+  const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   $('#app').innerHTML = `
     ${banners()}
-    <div class="card"><h2>${esc(t('Today'))} · ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</h2>
-      <div class="grid">
-        <div class="stat"><div class="v">${money(s.revenue)}</div><div class="l">${esc(t('Sales'))}</div></div>
-        <div class="stat"><div class="v ${s.net >= 0 ? 'pos' : 'neg'}">${money(s.net)}</div><div class="l">${esc(t('Net profit'))}</div></div>
-        <div class="stat"><div class="v">${pct(s.grossMargin)}</div><div class="l">${esc(t('Gross margin'))}</div></div>
-        <div class="stat"><div class="v">${pct(s.netMargin)}</div><div class="l">${esc(t('Net margin'))}</div></div>
+    <section class="hero">
+      <div class="hero-top"><span>${esc(t('Today'))}</span><span>${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</span></div>
+      <div class="hero-label">${esc(t('Net profit'))}</div>
+      <div class="hero-num ${s.net < 0 ? 'neg' : ''}">${money(s.net)}</div>
+      <div class="hero-grid">
+        <div><b>${money(s.revenue)}</b><span>${esc(t('Sales'))}</span></div>
+        <div><b>${pct(s.grossMargin)}</b><span>${esc(t('Gross margin'))}</span></div>
+        <div><b>${pct(s.netMargin)}</b><span>${esc(t('Net margin'))}</span></div>
       </div>
-      <div class="sub" style="margin-top:10px">${esc(t('Cash sales'))} ${money(s.cashSales)} · ${esc(t('On utang'))} ${money(s.utangSales)} · Load/GCash profit ${money(s.svc)}<br>Cost of goods ${money(s.cogs)} · ${esc(t('Expenses'))} ${money(s.exp)} · ${esc(t('Losses'))} ${money(s.loss)}</div>
-      <div class="row acts"><button class="btn" data-go="sell" style="flex:1">${esc(t('+ Record sale'))}</button><button class="btn alt" id="addExp">${esc(t('+ Expense'))}</button><button class="btn alt" data-go="svc">📱 ${esc(t('Load'))}</button></div>
-      <div class="row acts"><button class="btn alt sm" data-go="reports">${esc(t('Reports'))}</button><button class="btn alt sm" data-go="count">${esc(t('Cash count'))}</button><button class="btn alt sm" data-go="capital">${esc(t('Capital'))}</button></div>
+    </section>
+    <div class="qa">
+      <button class="btn" data-go="sell">${ic('cart', 22)}<span>${esc(noPlus(t('+ Record sale')))}</span></button>
+      <button class="btn alt" id="addExp">${ic('wallet', 22)}<span>${esc(noPlus(t('+ Expense')))}</span></button>
+      <button class="btn alt" data-go="svc">${ic('phone', 22)}<span>${esc(t('Load'))}</span></button>
     </div>
-    <div class="card" data-go="utang" style="cursor:pointer"><div class="row sp"><div><h2 style="margin:0">${esc(t('Utang owed to you'))}</h2><div class="sub">${D.customers.filter(c => balanceOf(c.id) > 0.004).length} customer(s) with balance</div></div><div class="stat"><div class="v neg">${money(owed)}</div></div></div></div>
+    <div class="card"><h2>Breakdown</h2>
+      ${kv(esc(t('Cash sales')), money(s.cashSales))}${kv(esc(t('On utang')), money(s.utangSales))}${kv('Load/GCash profit', money(s.svc))}${kv('Cost of goods', money(s.cogs))}${kv(esc(t('Expenses')), money(s.exp))}${kv(esc(t('Losses')), money(s.loss))}
+      <div class="chips" style="margin-top:14px"><button class="chip" data-go="reports">${ic('chart', 16)}${esc(t('Reports'))}</button><button class="chip" data-go="count">${ic('calc', 16)}${esc(t('Cash count'))}</button><button class="chip" data-go="capital">${ic('wallet', 16)}${esc(t('Capital'))}</button></div>
+    </div>
+    <div class="card tap" data-go="utang"><div class="row sp"><div><h2 style="margin:0 0 4px">${esc(t('Utang owed to you'))}</h2><div class="sub">${owing} customer(s) with balance</div></div><div class="row"><div class="stat"><div class="v neg">${money(owed)}</div></div>${ic('chevR', 18)}</div></div></div>
     <div class="card"><h2>Net profit · last 7 days</h2>
-      <div class="bars">${series.map(x => `<div class="b"><i class="${x.v < 0 ? 'n' : ''}" style="height:${Math.max(2, Math.abs(x.v) / max * 85)}%"></i>${x.d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</div>`).join('')}</div></div>
-    <div class="card"><h2>${esc(t('Needs restocking'))}</h2>${a.length ? a.map(itemRow).join('') : `<div class="empty">${esc(t('All stocked up ✅'))}</div>`}</div>
+      <div class="bars">${series.map((x, i) => `<div class="b ${i === 6 ? 'now' : ''}"><i class="${x.v < 0 ? 'n' : ''}" style="height:${Math.max(2, Math.abs(x.v) / max * 85)}%"></i>${x.d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</div>`).join('')}</div></div>
+    <div class="card"><h2>${esc(t('Needs restocking'))}</h2>${a.length ? a.map(itemRow).join('') : `<div class="empty">${esc(t('All stocked up'))}</div>`}</div>
     ${ex.length ? `<div class="card"><h2>${esc(t('Expiring soon'))}</h2>${ex.map(itemRow).join('')}</div>` : ''}`;
   $('#addExp').onclick = () => expenseDialog();
   bindStockButtons();
@@ -385,13 +553,13 @@ VIEWS.sell = function () {
   const list = D.products.filter(matches), favs = search ? [] : favList(), lines = cartLines();
   const total = sum(lines, l => l.amt), count = sum(lines, l => l.q), owner = role !== 'helper';
   $('#app').innerHTML = `
-    <div class="row" style="margin-bottom:12px"><input id="q" placeholder="${esc(t('Search name or scan code…'))}" value="${esc(search)}"><button class="btn" id="scanBtn">📷 ${esc(t('Scan'))}</button></div>
-    ${favs.length ? `<div class="card"><h2>⭐ ${esc(t('Quick items'))}</h2><div class="tiles">${favs.map(p => `<button class="tile" data-add="${p.id}" ${isOut(p) ? 'disabled' : ''}><b>${esc(p.name)}</b><span>${money(p.price)}</span>${cart[p.id] ? `<i>${cart[p.id]}</i>` : ''}</button>`).join('')}</div></div>` : ''}
+    <div class="row bar"><div class="search">${ic('search', 18)}<input id="q" placeholder="${esc(t('Search name or scan code…'))}" value="${esc(search)}" autocomplete="off"></div><button class="btn" id="scanBtn">${ic('camera', 18)}${esc(t('Scan'))}</button></div>
+    ${favs.length ? `<div class="card"><h2>${esc(t('Quick items'))}</h2><div class="tiles">${favs.map(p => `<button class="tile" data-add="${p.id}" ${isOut(p) ? 'disabled' : ''}><b>${esc(p.name)}</b><span>${money(p.price)}</span>${cart[p.id] ? `<i>${cart[p.id]}</i>` : ''}</button>`).join('')}</div></div>` : ''}
     <div class="card">${list.length ? list.map(p => `
       <div class="item row sp"><div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)}/${esc(unitOf(p))}${p.bundleQty > 1 ? ` · ${p.bundleQty} for ${money(p.bundlePrice)}` : ''} · ${isOut(p) ? '<b style="color:var(--bad)">out of stock</b>' : esc(fmtQty(p)) + ' left'}</div></div>
-      <div class="step"><button data-d="-1" data-id="${p.id}">−</button><span>${cart[p.id] || 0}</span><button data-d="1" data-id="${p.id}" ${isOut(p) ? 'disabled' : ''}>+</button></div></div>`).join('')
+      <div class="step"><button data-d="-1" data-id="${p.id}" aria-label="Remove one">${ic('minus', 16)}</button><span>${cart[p.id] || 0}</span><button data-d="1" data-id="${p.id}" aria-label="Add one" ${isOut(p) ? 'disabled' : ''}>${ic('plus', 16)}</button></div></div>`).join('')
       : `<div class="empty">${D.products.length ? 'No match.' : 'No items yet.' + (owner ? ' Add some under Stock.' : '')}</div>`}</div>
-    ${count ? `<div class="row" style="position:sticky;bottom:84px"><button class="btn block" id="done">${esc(t('Record sale'))} · ${count} · ${money(total)}</button><button class="btn bad" id="clr">✕</button></div>` : ''}`;
+    ${count ? `<div class="row checkout"><button class="btn block" id="done"><span>${esc(t('Record sale'))}</span><span class="cnt">${count} item${count > 1 ? 's' : ''} · ${money(total)}</span></button><button class="btn bad" id="clr" aria-label="Clear cart">${ic('x', 18)}</button></div>` : ''}`;
   bindSearch(VIEWS.sell);
   $$('[data-add]').forEach(b => b.onclick = () => { cartAdd(b.dataset.add, 1); VIEWS.sell(); });
   $$('[data-d]').forEach(b => b.onclick = () => { cartAdd(b.dataset.id, Number(b.dataset.d)); VIEWS.sell(); });
@@ -404,7 +572,7 @@ VIEWS.sell = function () {
     if (m === null) { toast('No item with barcode ' + code); return; }
     search = ''; toast(m); VIEWS.sell();
   };
-  $('#scanBtn').onclick = () => openScanner(code => { const m = addByCode(code); return { keep: true, msg: m === null ? '❓ Unknown barcode ' + code : m }; }, () => VIEWS.sell(), 'Scan items to add to the sale');
+  $('#scanBtn').onclick = () => openScanner(code => { const m = addByCode(code); return { keep: true, msg: m === null ? 'Unknown barcode ' + code : m }; }, () => VIEWS.sell(), 'Scan items to add to the sale');
 };
 function addByCode(code) {
   const p = D.products.find(x => x.barcode && x.barcode === code);
@@ -413,15 +581,15 @@ function addByCode(code) {
   const cur = cart[p.id] || 0;
   if (cur >= p.qty) return `Only ${p.qty} ${p.name} in stock`;
   cart[p.id] = cur + 1;
-  return `✔ ${p.name} × ${cart[p.id]}`;
+  return `Added ${p.name} × ${cart[p.id]}`;
 }
 function checkoutDialog() {
   const lines = cartLines(); if (!lines.length) return;
   const total = sum(lines, l => l.amt); let mode = 'cash';
   const custs = [...D.customers].sort((a, b) => a.name.localeCompare(b.name));
-  openDlg(`<h3 style="margin-top:0">${esc(t('Total'))} ${money(total)}</h3>
+  openDlg(`<h3>${esc(t('Total'))} ${money(total)}</h3>
     <div class="sub">${lines.map(l => `${esc(l.p.name)} × ${l.q} — ${money(l.amt)}`).join('<br>')}</div>
-    <div class="two" style="margin-top:12px"><button class="btn" type="button" id="mCash">💵 ${esc(t('Cash'))}</button><button class="btn alt" type="button" id="mUtang">📒 ${esc(t('Utang'))}</button></div>
+    <div class="two" style="margin-top:12px"><button class="btn" type="button" id="mCash">${ic('cash', 18)}${esc(t('Cash'))}</button><button class="btn alt" type="button" id="mUtang">${ic('book', 18)}${esc(t('Utang'))}</button></div>
     <div id="bxCash"><label>Cash given (to compute change)</label><input id="given" type="number" inputmode="decimal" min="0" step="any"><div id="chg" class="sub" style="font-size:15px;margin-top:6px"></div></div>
     <div id="bxUtang" class="hide"><label>Customer</label><select id="cust"><option value="">Choose…</option>${custs.map(c => `<option value="${c.id}">${esc(c.name)} (owes ${money(balanceOf(c.id))})</option>`).join('')}<option value="__new">+ New customer</option></select>
       <input id="newc" class="hide" placeholder="Customer name" style="margin-top:8px"><div id="lim" class="sub" style="margin-top:6px"></div></div>
@@ -458,8 +626,8 @@ async function finalizeSale(lines, payType, custId) {
     if (wasOk && (isLow(p) || isOut(p))) crossed.push(p);
   }
   cart = {}; search = ''; dlg.close();
-  toast(payType === 'utang' ? `Added to ${custName(custId)}’s utang ✔` : 'Sale recorded ✔');
-  if (crossed.length) { setTimeout(() => toast(`⚠️ ${crossed.map(p => p.name).join(', ')} running low`), 2700); notifyLow(crossed); }
+  toast(payType === 'utang' ? `Added to ${custName(custId)}’s utang` : 'Sale recorded');
+  if (crossed.length) { setTimeout(() => toast(`${crossed.map(p => p.name).join(', ')} running low`), 2700); notifyLow(crossed); }
   render();
 }
 
@@ -469,11 +637,11 @@ VIEWS.stock = function () {
   const value = sum(D.products, p => p.qty * p.cost);
   $('#app').innerHTML = `
     ${banners()}
-    <div class="row" style="margin-bottom:12px"><input id="q" placeholder="${esc(t('Search name or scan code…'))}" value="${esc(search)}"><button class="btn" id="scanBtn">📷 ${esc(t('Scan'))}</button></div>
-    <div class="row acts" style="margin:0 0 12px"><button class="btn alt sm" data-go="shop">🛍️ ${esc(t('Shopping list'))}</button><button class="btn alt sm" data-go="losses">🗑️ ${esc(t('Losses & own use'))}</button></div>
+    <div class="row bar"><div class="search">${ic('search', 18)}<input id="q" placeholder="${esc(t('Search name or scan code…'))}" value="${esc(search)}" autocomplete="off"></div><button class="btn" id="scanBtn">${ic('camera', 18)}${esc(t('Scan'))}</button></div>
+    <div class="chips" style="margin:0 0 12px"><button class="chip" data-go="shop">${ic('list', 16)}${esc(t('Shopping list'))}</button><button class="chip" data-go="losses">${ic('trash', 16)}${esc(t('Losses & own use'))}</button></div>
     <div class="card"><div class="row sp"><span class="sub">${D.products.length} items</span><span class="sub">Stock value (at cost): <b>${money(value)}</b></span></div>
     ${list.length ? list.map(itemRow).join('') : `<div class="empty">${D.products.length ? 'No match.' : 'Nothing here yet — tap “+ Item” to add your first product.'}</div>`}</div>
-    <button class="btn fab" id="add">${esc(t('+ Item'))}</button>`;
+    <button class="btn fab" id="add">${ic('plus', 18)}${esc(noPlus(t('+ Item')))}</button>`;
   bindSearch(VIEWS.stock);
   $('#add').onclick = () => productDialog();
   $('#q').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) { const c = e.target.value.trim(); if (D.products.some(p => p.barcode === c) || /^\d{6,}$/.test(c)) { search = ''; stockCode(c); } } };
@@ -498,11 +666,11 @@ VIEWS.shop = function () {
   $('#app').innerHTML = `${backBtn('stock')}
     <div class="card"><h2>${esc(t('Shopping list'))}</h2>
       <div class="sub">Suggested from your recent sales (covers about ${settings.coverDays} days). Tick items as you buy them.</div>
-      ${items.length ? items.map(i => `<div class="item row sp"><label class="chk" style="margin:0"><input type="checkbox" data-chk="${i.p.id}" ${shopChecked.has(i.p.id) ? 'checked' : ''}><span><b>${esc(i.p.name)}</b><br><span class="sub">have ${esc(fmtQty(i.p))} · buy <b>${esc(i.label)}</b> · ≈ ${money(i.cost)}</span></span></label><button class="btn sm alt" data-restock="${i.p.id}">${esc(t('Restock'))}</button></div>`).join('') : `<div class="empty">${esc(t('All stocked up ✅'))}</div>`}
+      ${items.length ? items.map(i => `<div class="item row sp"><label class="chk" style="margin:0"><input type="checkbox" data-chk="${i.p.id}" ${shopChecked.has(i.p.id) ? 'checked' : ''}><span><b>${esc(i.p.name)}</b><br><span class="sub">have ${esc(fmtQty(i.p))} · buy <b>${esc(i.label)}</b> · ≈ ${money(i.cost)}</span></span></label><button class="btn sm alt" data-restock="${i.p.id}">${esc(t('Restock'))}</button></div>`).join('') : `<div class="empty">${esc(t('All stocked up'))}</div>`}
       ${items.length ? `<div class="row sp" style="margin-top:12px"><b>Estimated total</b><b>${money(total)}</b></div><div class="row acts"><button class="btn" id="shShare" style="flex:1">Share list</button><button class="btn alt" id="shPrint">Print</button></div>` : ''}</div>`;
   bindStockButtons();
   $$('[data-chk]').forEach(c => c.onchange = () => { c.checked ? shopChecked.add(c.dataset.chk) : shopChecked.delete(c.dataset.chk); });
-  if ($('#shShare')) $('#shShare').onclick = () => shareText('Shopping list', `${t('Shopping list')} — ${fmtDate(todayKey())}\n` + items.map(i => `☐ ${i.p.name} — ${i.label}`).join('\n') + `\nEstimated: ${money(total)}`);
+  if ($('#shShare')) $('#shShare').onclick = () => shareText('Shopping list', `${t('Shopping list')} — ${fmtDate(todayKey())}\n` + items.map(i => `- ${i.p.name} — ${i.label}`).join('\n') + `\nEstimated: ${money(total)}`);
   if ($('#shPrint')) $('#shPrint').onclick = () => window.print();
 };
 async function shareText(title, text) {
@@ -516,9 +684,9 @@ VIEWS.utang = function () {
   const list = D.customers.map(c => ({ c, b: balanceOf(c.id) })).filter(x => !q || x.c.name.toLowerCase().includes(q)).sort((a, b) => b.b - a.b || a.c.name.localeCompare(b.c.name));
   $('#app').innerHTML = `
     <div class="card"><div class="row sp"><div><h2 style="margin:0">${esc(t('Utang owed to you'))}</h2><div class="sub">${D.customers.length} ${esc(t('Customers'))}</div></div><div class="stat"><div class="v neg">${money(totalUtang())}</div></div></div></div>
-    <input id="q" placeholder="Search customer…" value="${esc(search)}" style="margin-bottom:12px">
+    <div class="search mb">${ic('search', 18)}<input id="q" placeholder="Search customer…" value="${esc(search)}" autocomplete="off"></div>
     <div class="card">${list.length ? list.map(x => `<div class="item row sp menu" data-cust="${x.c.id}"><div><div class="nm">${esc(x.c.name)}</div><div class="sub">${esc(x.c.phone || '')}${x.c.limit > 0 ? ` · limit ${money(x.c.limit)}` : ''}</div></div><div class="${x.b > 0.004 ? 'neg' : 'pos'}"><b>${money(x.b)}</b></div></div>`).join('') : '<div class="empty">No customers yet. Add one, or choose “Utang” when selling.</div>'}</div>
-    <button class="btn fab" id="addC">${esc(t('+ Customer'))}</button>`;
+    <button class="btn fab" id="addC">${ic('plus', 18)}${esc(noPlus(t('+ Customer')))}</button>`;
   bindSearch(VIEWS.utang);
   $('#addC').onclick = () => customerDialog();
   $$('[data-cust]').forEach(r => r.onclick = () => { selCust = r.dataset.cust; view = 'cust'; render(); window.scrollTo(0, 0); });
@@ -534,7 +702,7 @@ VIEWS.cust = function () {
       <div class="stat"><div class="v ${bal > 0.004 ? 'neg' : 'pos'}">${money(bal)}</div><div class="l">${esc(t('Balance'))}</div></div></div>
       <div class="row acts"><button class="btn" id="pay" style="flex:1" ${bal <= 0 ? 'disabled' : ''}>${esc(t('Record payment'))}</button><button class="btn alt" id="chg">+ Old balance</button></div>
       <div class="row acts"><button class="btn alt sm" id="rem" ${bal <= 0 ? 'disabled' : ''}>Send reminder</button><button class="btn alt sm" id="edc">${esc(t('Edit'))}</button></div></div>
-    <div class="card"><h2>History</h2>${hist.length ? hist.map(h => `<div class="item row sp"><div><div class="nm">${esc(h.text)}</div><div class="sub">${new Date(h.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div></div><div class="row"><b class="${h.amt < 0 ? 'pos' : ''}">${h.amt < 0 ? '−' : '+'}${money(Math.abs(h.amt))}</b>${h.id ? `<button class="btn sm bad" data-delp="${h.id}">✕</button>` : ''}</div></div>`).join('') : '<div class="empty">No activity.</div>'}</div>`;
+    <div class="card"><h2>History</h2>${hist.length ? hist.map(h => `<div class="item row sp"><div><div class="nm">${esc(h.text)}</div><div class="sub">${new Date(h.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div></div><div class="row"><b class="${h.amt < 0 ? 'pos' : ''}">${h.amt < 0 ? '−' : '+'}${money(Math.abs(h.amt))}</b>${h.id ? `<button class="btn sm bad" data-delp="${h.id}">${ic('x', 16)}<span class="sr">Delete</span></button>` : ''}</div></div>`).join('') : '<div class="empty">No activity.</div>'}</div>`;
   $('#pay').onclick = () => paymentDialog(c.id, 'pay'); $('#chg').onclick = () => paymentDialog(c.id, 'charge');
   $('#edc').onclick = () => customerDialog(c.id);
   $('#rem').onclick = () => {
@@ -545,7 +713,7 @@ VIEWS.cust = function () {
 };
 function customerDialog(id) {
   const c = id ? D.customers.find(x => x.id === id) : { name: '', phone: '', limit: '', note: '' };
-  openDlg(`<form method="dialog" id="cf"><h3 style="margin-top:0">${id ? 'Edit customer' : 'New customer'}</h3>
+  openDlg(`<form method="dialog" id="cf"><h3>${id ? 'Edit customer' : 'New customer'}</h3>
     <label>Name</label><input name="name" required value="${esc(c.name)}">
     <label>Phone (for reminders)</label><input name="phone" inputmode="tel" value="${esc(c.phone || '')}">
     <label>Credit limit (optional)</label><input name="limit" type="number" min="0" step="any" value="${c.limit || ''}">
@@ -565,7 +733,7 @@ function customerDialog(id) {
 }
 function paymentDialog(custId, type) {
   const bal = balanceOf(custId);
-  openDlg(`<form method="dialog" id="pf"><h3 style="margin-top:0">${type === 'pay' ? 'Record payment' : 'Add old balance'} — ${esc(custName(custId))}</h3>
+  openDlg(`<form method="dialog" id="pf"><h3>${type === 'pay' ? 'Record payment' : 'Add old balance'} — ${esc(custName(custId))}</h3>
     ${type === 'pay' ? `<div class="sub">Balance now ${money(bal)}</div>` : '<div class="sub">For utang from your notebook that is not in the app yet. It does not count as today’s sales.</div>'}
     <label>Amount</label><input name="amount" type="number" inputmode="decimal" step="any" min="0.01" required value="${type === 'pay' && bal > 0 ? bal : ''}">
     <label>Note (optional)</label><input name="note">
@@ -574,7 +742,7 @@ function paymentDialog(custId, type) {
   $('#pf').onsubmit = async e => {
     const f = new FormData(e.target), ts = Date.now();
     const rec = { id: uid(), custId, type, amount: num(f.get('amount')), note: f.get('note').trim(), ts, day: dayKey(ts) };
-    await put('payments', rec); D.payments.push(rec); toast(type === 'pay' ? 'Payment recorded ✔' : 'Balance added'); render();
+    await put('payments', rec); D.payments.push(rec); toast(type === 'pay' ? 'Payment recorded' : 'Balance added'); render();
   };
 }
 
@@ -582,7 +750,7 @@ function paymentDialog(custId, type) {
 VIEWS.svc = function () {
   const k = todayKey(), today = D.services.filter(x => x.day === k).sort((a, b) => b.ts - a.ts), recent = D.services.filter(x => x.day !== k).sort((a, b) => b.ts - a.ts).slice(0, 10);
   const owner = role !== 'helper';
-  const row = r => `<div class="item row sp"><div><div class="nm">${esc(svcLabel(r))}${r.note ? ` · ${esc(r.note)}` : ''}</div><div class="sub">${new Date(r.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${owner ? ` · profit ${money(svcProfit(r))}` : ''}</div></div><div class="row"><b>${money(r.kind === 'adjust' ? r.amount : r.amount)}</b>${owner ? `<button class="btn sm bad" data-delsvc="${r.id}">✕</button>` : ''}</div></div>`;
+  const row = r => `<div class="item row sp"><div><div class="nm">${esc(svcLabel(r))}${r.note ? ` · ${esc(r.note)}` : ''}</div><div class="sub">${new Date(r.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${owner ? ` · profit ${money(svcProfit(r))}` : ''}</div></div><div class="row"><b>${money(r.kind === 'adjust' ? r.amount : r.amount)}</b>${owner ? `<button class="btn sm bad" data-delsvc="${r.id}">${ic('x', 16)}<span class="sr">Delete</span></button>` : ''}</div></div>`;
   $('#app').innerHTML = `
     <div class="card"><h2>${esc(t('Wallets'))}</h2><div class="grid">${['load', 'gcash'].map(w => `<div class="wal"><div class="v ${walletBal(w) < 0 ? 'neg' : ''}">${money(walletBal(w))}</div><div class="sub">${WALLET[w]}</div></div>`).join('')}</div>
       ${owner ? `<div class="row acts"><button class="btn alt sm" id="tu">+ Top up float</button><button class="btn alt sm" id="adj">Adjust balance</button></div>` : ''}</div>
@@ -595,7 +763,7 @@ VIEWS.svc = function () {
 };
 function svcDialog(type) {
   const s = SVC[type];
-  openDlg(`<form method="dialog" id="sf"><h3 style="margin-top:0">${s.label}</h3>
+  openDlg(`<form method="dialog" id="sf"><h3>${s.label}</h3>
     <label>${type === 'load' ? 'Load amount' : 'Amount'}</label><input name="amount" type="number" inputmode="decimal" step="any" min="1" required>
     <label>Your fee / profit on this transaction</label><input name="fee" type="number" inputmode="decimal" step="any" min="0" value="${settings.lastFee[type] ?? ''}" placeholder="0">
     <label>Note (number / name, optional)</label><input name="note">
@@ -610,11 +778,11 @@ function svcDialog(type) {
     if (walletBal(s.wallet) + (type === 'cashout' ? amount : -amount) < 0 && !confirm(`${WALLET[s.wallet]} would go below zero. Save anyway?`)) { e.preventDefault(); return; }
     settings.lastFee[type] = fee; saveSettings();
     const ts = Date.now(), rec = { id: uid(), kind: 'txn', type, wallet: s.wallet, amount, fee, note: f.get('note').trim(), ts, day: dayKey(ts) };
-    await put('services', rec); D.services.push(rec); toast('Saved ✔'); render();
+    await put('services', rec); D.services.push(rec); toast('Saved'); render();
   };
 }
 function topupDialog() {
-  openDlg(`<form method="dialog" id="tf"><h3 style="margin-top:0">Top up float</h3>
+  openDlg(`<form method="dialog" id="tf"><h3>Top up float</h3>
     <label>Wallet</label><select name="wallet"><option value="load">${WALLET.load}</option><option value="gcash">${WALLET.gcash}</option></select>
     <label>Amount added to wallet</label><input name="amount" type="number" inputmode="decimal" step="any" min="1" required>
     <label>Cash you paid (less if you got a discount)</label><input name="cost" type="number" inputmode="decimal" step="any" min="0" required>
@@ -627,11 +795,11 @@ function topupDialog() {
   $('#tf').onsubmit = async e => {
     const f = new FormData(e.target), ts = Date.now();
     const rec = { id: uid(), kind: 'topup', wallet: f.get('wallet'), amount: num(f.get('amount')), cost: num(f.get('cost')), fee: 0, ts, day: dayKey(ts) };
-    await put('services', rec); D.services.push(rec); toast('Float updated ✔'); render();
+    await put('services', rec); D.services.push(rec); toast('Float updated'); render();
   };
 }
 function adjustDialog() {
-  openDlg(`<form method="dialog" id="af"><h3 style="margin-top:0">Adjust balance</h3><div class="sub">Type what the wallet really shows now. The difference is saved as an adjustment (no profit).</div>
+  openDlg(`<form method="dialog" id="af"><h3>Adjust balance</h3><div class="sub">Type what the wallet really shows now. The difference is saved as an adjustment (no profit).</div>
     <label>Wallet</label><select name="wallet"><option value="load">${WALLET.load} (app: ${money(walletBal('load'))})</option><option value="gcash">${WALLET.gcash} (app: ${money(walletBal('gcash'))})</option></select>
     <label>Actual balance now</label><input name="actual" type="number" inputmode="decimal" step="any" required>
     <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
@@ -646,8 +814,8 @@ function adjustDialog() {
 
 /* ----- More ----- */
 VIEWS.more = function () {
-  const items = [['reports', '📊', t('Reports')], ['best', '🏆', t('Best sellers & slow movers')], ['capital', '💰', t('Capital')], ['count', '🧮', t('Cash count')], ['losses', '🗑️', t('Losses & own use')], ['shop', '🛍️', t('Shopping list')], ['settings', '⚙️', t('Settings & backup')]];
-  $('#app').innerHTML = `<div class="card">${items.map(([v, i, l]) => `<div class="item row sp menu" data-go="${v}"><span>${i} ${esc(l)}</span><span>›</span></div>`).join('')}</div>
+  const items = [['reports', 'chart', t('Reports')], ['best', 'trophy', t('Best sellers & slow movers')], ['capital', 'wallet', t('Capital')], ['count', 'calc', t('Cash count')], ['losses', 'trash', t('Losses & own use')], ['shop', 'list', t('Shopping list')], ['settings', 'sliders', t('Settings & backup')]];
+  $('#app').innerHTML = `<div class="card">${items.map(([v, i, l]) => `<div class="item row sp menu" data-go="${v}"><span class="mi"><span class="mic">${ic(i, 20)}</span>${esc(l)}</span>${ic('chevR', 18)}</div>`).join('')}</div>
     <p class="sub" style="text-align:center">StockSense v2 · offline-first</p>`;
 };
 
@@ -672,7 +840,7 @@ VIEWS.reports = function () {
     ${daySvc.length ? `<div class="card"><h2>Load / GCash</h2>${daySvc.map(r => `<div class="item row sp"><span>${esc(svcLabel(r))}${r.note ? ' · ' + esc(r.note) : ''}</span><b>${money(svcProfit(r))}</b></div>`).join('')}</div>` : ''}
     ${dayPay.length ? `<div class="card"><h2>Utang payments</h2>${dayPay.map(x => `<div class="item row sp"><span>${esc(custName(x.custId))}</span><b>${money(x.amount)}</b></div>`).join('')}</div>` : ''}
     ${dayLoss.length ? `<div class="card"><h2>${esc(t('Losses'))}</h2>${dayLoss.map(x => `<div class="item row sp"><span>${esc(x.name)} × ${x.qty} · ${esc(x.reason)}</span><b>${money(x.qty * x.cost)}</b></div>`).join('')}</div>` : ''}
-    <div class="card"><h2>${esc(t('Expenses'))}</h2>${dayExp.length ? dayExp.map(x => `<div class="item row sp"><div class="nm">${esc(x.note || 'Expense')}</div><div class="row"><b>${money(x.amount)}</b><button class="btn sm bad" data-delexp="${x.id}">✕</button></div></div>`).join('') : '<div class="empty">No expenses.</div>'}
+    <div class="card"><h2>${esc(t('Expenses'))}</h2>${dayExp.length ? dayExp.map(x => `<div class="item row sp"><div class="nm">${esc(x.note || 'Expense')}</div><div class="row"><b>${money(x.amount)}</b><button class="btn sm bad" data-delexp="${x.id}">${ic('x', 16)}<span class="sr">Delete</span></button></div></div>`).join('') : '<div class="empty">No expenses.</div>'}
       <button class="btn alt block" id="addExp" style="margin-top:10px">${esc(t('+ Expense'))}</button></div>
     <div class="card"><h2>Recent days</h2><table><tr><th>Date</th><th>Sales</th><th>Net</th><th>Margin</th></tr>
       ${keys.map(d => { const x = dayStats(d); return `<tr data-day="${d}" style="cursor:pointer"><td>${d}</td><td>${money(x.revenue)}</td><td class="${x.net >= 0 ? 'pos' : 'neg'}">${money(x.net)}</td><td>${pct(x.netMargin)}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">No data yet</td></tr>'}</table></div>`;
@@ -695,7 +863,7 @@ VIEWS.best = function () {
   $('#app').innerHTML = `${backBtn('more')}
     <div class="seg">${[7, 30, 90].map(d => `<button data-days="${d}" class="${bestDays === d ? 'on' : ''}">${d} days</button>`).join('')}</div>
     <div class="card"><h2>Best sellers (by profit)</h2>${sold.length ? `<table><tr><th>Item</th><th>Sold</th><th>Sales</th><th>Profit</th></tr>${sold.slice(0, 15).map(r => `<tr><td>${esc(r.p.name)}</td><td>${r.qty}</td><td>${money(r.rev)}</td><td class="pos">${money(r.profit)}</td></tr>`).join('')}</table>` : '<div class="empty">No sales in this period.</div>'}</div>
-    <div class="card"><h2>Slow movers — no sales, money tied up</h2>${dead.length ? `<table><tr><th>Item</th><th>In stock</th><th>Capital</th></tr>${dead.slice(0, 15).map(r => `<tr><td>${esc(r.p.name)}</td><td>${esc(fmtQty(r.p))}</td><td class="neg">${money(r.p.qty * r.p.cost)}</td></tr>`).join('')}</table>` : '<div class="empty">Nothing stuck 🎉</div>'}</div>
+    <div class="card"><h2>Slow movers — no sales, money tied up</h2>${dead.length ? `<table><tr><th>Item</th><th>In stock</th><th>Capital</th></tr>${dead.slice(0, 15).map(r => `<tr><td>${esc(r.p.name)}</td><td>${esc(fmtQty(r.p))}</td><td class="neg">${money(r.p.qty * r.p.cost)}</td></tr>`).join('')}</table>` : '<div class="empty">Nothing stuck.</div>'}</div>
     <div class="card"><h2>Margin below ${settings.targetMargin}%</h2>${lowM.length ? lowM.map(p => `<div class="item row sp"><div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)} vs cost ${money(p.cost)} · suggest ${money(suggestPrice(p.cost))}</div></div><b class="neg">${pct(marginOf(p))}</b></div>`).join('') : '<div class="empty">All items meet your target.</div>'}</div>`;
   $$('[data-days]').forEach(b => b.onclick = () => { bestDays = Number(b.dataset.days); VIEWS.best(); });
 };
@@ -725,13 +893,13 @@ VIEWS.count = function () {
       <div id="dv" style="margin-top:8px;font-size:16px"></div>
       <button class="btn block" id="csave" style="margin-top:12px">${esc(t('Save'))}</button></div>
     <div class="card"><h2>Past counts</h2>${hist.length ? hist.map(c => `<div class="item row sp"><span>${fmtDate(c.day)}</span><span>${money(c.counted)}</span><b class="${Math.abs(c.diff) < 0.005 ? 'pos' : c.diff < 0 ? 'neg' : ''}">${Math.abs(c.diff) < 0.005 ? 'Exact' : (c.diff > 0 ? 'Over ' : 'Short ') + money(Math.abs(c.diff))}</b></div>`).join('') : '<div class="empty">No counts yet.</div>'}</div>`;
-  const upd = () => { const v = $('#cc').value; if (v === '') { $('#dv').textContent = ''; return; } const d = num(v) - expected; $('#dv').innerHTML = Math.abs(d) < 0.005 ? '<b class="pos">✔ Exact</b>' : d > 0 ? `<b>Over by ${money(d)}</b>` : `<b class="neg">Short by ${money(-d)}</b>`; };
+  const upd = () => { const v = $('#cc').value; if (v === '') { $('#dv').textContent = ''; return; } const d = num(v) - expected; $('#dv').innerHTML = Math.abs(d) < 0.005 ? '<b class="pos">Exact</b>' : d > 0 ? `<b>Over by ${money(d)}</b>` : `<b class="neg">Short by ${money(-d)}</b>`; };
   $('#cc').oninput = upd; upd();
   $('#cd').onchange = e => { countDay = e.target.value || todayKey(); VIEWS.count(); };
   $('#csave').onclick = async () => {
     if ($('#cc').value === '') { toast('Enter the cash you counted'); return; }
     const counted = num($('#cc').value), rec = { id: countDay, day: countDay, counted, expected, diff: counted - expected, ts: Date.now() };
-    await put('counts', rec); D.counts = D.counts.filter(c => c.id !== rec.id).concat(rec); toast('Count saved ✔'); VIEWS.count();
+    await put('counts', rec); D.counts = D.counts.filter(c => c.id !== rec.id).concat(rec); toast('Count saved'); VIEWS.count();
   };
 };
 
@@ -752,7 +920,7 @@ VIEWS.losses = function () {
 };
 function lossDialog(pid) {
   const p0 = pid ? D.products.find(x => x.id === pid) : null;
-  openDlg(`<form method="dialog" id="lf"><h3 style="margin-top:0">Remove from stock</h3>
+  openDlg(`<form method="dialog" id="lf"><h3>Remove from stock</h3>
     <label>Item</label>${p0 ? `<input value="${esc(p0.name)}" disabled><input type="hidden" name="pid" value="${p0.id}">` : `<select name="pid" required><option value="">Choose…</option>${D.products.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(fmtQty(p))})</option>`).join('')}</select>`}
     <div class="two"><div><label>Quantity (${esc(p0 ? unitOf(p0) : 'units')})</label><input name="qty" type="number" min="1" step="1" required></div>
     <div><label>Reason</label><select name="reason">${['Expired', 'Damaged', 'Own use', 'Lost / stolen', 'Other'].map(r => `<option>${r}</option>`).join('')}</select></div></div>
@@ -845,7 +1013,7 @@ async function hashPin(p) {
   catch { let h = 5381; for (const c of 'ss|' + p) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'x' + h; }
 }
 function pinDialog() {
-  openDlg(`<form method="dialog" id="pnf"><h3 style="margin-top:0">${settings.pinHash ? 'Change PIN' : 'Set PIN'}</h3>
+  openDlg(`<form method="dialog" id="pnf"><h3>${settings.pinHash ? 'Change PIN' : 'Set PIN'}</h3>
     <label>New PIN (4–6 digits)</label><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" required maxlength="6">
     <label>Repeat PIN</label><input name="pin2" type="password" inputmode="numeric" pattern="[0-9]{4,6}" required maxlength="6">
     <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button><button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
@@ -859,7 +1027,7 @@ function pinDialog() {
 function showLock() {
   $('#lock')?.remove();
   const o = document.createElement('div'); o.id = 'lock';
-  o.innerHTML = `<div class="box"><div style="font-size:42px">🔒</div><h2 style="margin:6px 0">StockSense</h2><div class="sub">Enter PIN</div>
+  o.innerHTML = `<div class="box"><div class="lockic">${ic('lock', 30)}</div><h2>StockSense</h2><div class="sub">Enter PIN</div>
     <input id="lpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div id="lerr" class="neg" style="min-height:20px"></div>
     <button class="btn block" id="lgo">Unlock</button><button class="btn alt block" id="lhelp" style="margin-top:10px">Helper mode (sell only)</button></div>`;
   document.body.appendChild(o);
@@ -913,16 +1081,16 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function productDialog(id, presetCode) {
   const p = id ? D.products.find(x => x.id === id) : { name: '', unit: 'pcs', cost: '', price: '', qty: '', low: '', barcode: presetCode || '' };
   const hist = (p.costHist || []).slice(-5).reverse();
-  openDlg(`<form method="dialog" id="pf"><h3 style="margin-top:0">${id ? 'Edit item' : 'New item'}</h3>
+  openDlg(`<form method="dialog" id="pf"><h3>${id ? 'Edit item' : 'New item'}</h3>
     <label>Name</label><input name="name" required value="${esc(p.name)}">
-    <label>Barcode (optional)</label><div class="row"><input name="barcode" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="Scan or type"><button class="btn alt" type="button" id="bscan">📷</button></div>
+    <label>Barcode (optional)</label><div class="row"><input name="barcode" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="Scan or type"><button class="btn alt" type="button" id="bscan" aria-label="Scan barcode">${ic('camera', 18)}</button></div>
     <div class="two"><div><label>Selling unit (pcs, stick, pack, kg…)</label><input name="unit" value="${esc(p.unit || 'pcs')}"></div>
     <div><label>${id ? 'Stock on hand' : 'Starting stock'}</label><input name="qty" type="number" step="1" min="0" required value="${p.qty}"></div></div>
     <div class="two"><div><label>Cost per selling unit</label><input name="cost" type="number" step="any" min="0" required value="${p.cost}"></div>
     <div><label>Selling price per unit</label><input name="price" type="number" step="any" min="0" required value="${p.price}"></div></div>
     <div id="mg" class="sub"></div>
     <details ${p.buyQty > 1 || p.bundleQty > 1 ? 'open' : ''}><summary>Tingi / bulk &amp; bundle (optional)</summary>
-      <div class="sub" style="margin-top:6px">Buy by the box or pack, sell by the piece. Example: 1 box = 12 packs, bulk cost ₱120 → cost per pack ₱10 automatically.</div>
+      <div class="sub" style="margin-top:6px">Buy by the box or pack, sell by the piece. Example: 1 box = 12 packs, bulk cost ₱120 means ₱10 per pack, worked out automatically.</div>
       <div class="two"><div><label>Bulk unit name</label><input name="buyUnit" placeholder="box, pack, sack" value="${esc(p.buyUnit || '')}"></div>
       <div><label>Selling units per bulk</label><input name="buyQty" type="number" min="1" step="1" value="${p.buyQty || ''}"></div></div>
       <label>Cost per bulk</label><input name="bulkCost" type="number" step="any" min="0" value="${p.bulkCost || ''}">
@@ -930,7 +1098,7 @@ function productDialog(id, presetCode) {
       <div><label>Bundle: total price</label><input name="bundlePrice" type="number" min="0" step="any" placeholder="10" value="${p.bundlePrice || ''}"></div></div></details>
     <div class="two"><div><label>Alert at (blank = ${settings.defaultLow})</label><input name="low" type="number" min="0" value="${p.low ?? ''}"></div>
     <div><label>Expiry date (optional)</label><input name="expiry" type="date" value="${esc(p.expiry || '')}"></div></div>
-    <label class="chk"><input type="checkbox" name="fav" ${p.fav ? 'checked' : ''}> ⭐ Show as quick-sell button</label>
+    <label class="chk"><input type="checkbox" name="fav" ${p.fav ? 'checked' : ''}> Show as quick-sell button</label>
     ${hist.length ? `<div class="sub" style="margin-top:8px">Cost history: ${hist.map(h => `${fmtDate(dayKey(h.ts))} ${money(h.cost)}`).join(' · ')}</div>` : ''}
     <div class="row" style="margin-top:16px"><button class="btn" style="flex:1">${esc(t('Save'))}</button>${id ? '<button class="btn bad" type="button" id="rm">Delete</button>' : ''}<button class="btn alt" type="button" id="cn">${esc(t('Cancel'))}</button></div></form>`);
   const F = n => $(`#pf [name=${n}]`);
@@ -965,7 +1133,7 @@ function productDialog(id, presetCode) {
 
 function restockDialog(id) {
   const p = D.products.find(x => x.id === id), bulk = (p.buyQty || 0) > 1, u = unitOf(p), bu = p.buyUnit || 'box';
-  openDlg(`<form method="dialog" id="rf"><h3 style="margin-top:0">Restock ${esc(p.name)}</h3><div class="sub">Now: ${esc(fmtQty(p))}</div>
+  openDlg(`<form method="dialog" id="rf"><h3>Restock ${esc(p.name)}</h3><div class="sub">Now: ${esc(fmtQty(p))}</div>
     ${bulk ? `<div class="two"><div><label>${esc(bu)} received</label><input id="rb" type="number" min="0" step="1"></div><div><label>+ loose ${esc(u)}</label><input id="rl" type="number" min="0" step="1"></div></div>
       <label>Cost per ${esc(bu)} (${p.buyQty} ${esc(u)} each)</label><input id="rc" type="number" step="any" min="0" value="${p.bulkCost || ''}">`
     : `<label>Quantity received (${esc(u)})</label><input id="rq" type="number" min="1" step="1" required>
@@ -986,7 +1154,7 @@ function restockDialog(id) {
   const upd = () => {
     const c = calc(); if (!touched) $('#rt').value = c.total ? Math.round(c.total * 100) / 100 : '';
     const m = p.price ? (p.price - c.unitCost) / p.price * 100 : 0;
-    $('#rinfo').innerHTML = c.units ? `Adds <b>${c.units} ${esc(u)}</b> · cost per ${esc(u)} <b>${money(c.unitCost)}</b>${c.unitCost > p.cost + 1e-9 ? ' <span class="neg">(↑ was ' + money(p.cost) + ')</span>' : ''} · margin <b>${pct(m)}</b>` : '';
+    $('#rinfo').innerHTML = c.units ? `Adds <b>${c.units} ${esc(u)}</b> · cost per ${esc(u)} <b>${money(c.unitCost)}</b>${c.unitCost > p.cost + 1e-9 ? ' <span class="neg">(up from ' + money(p.cost) + ')</span>' : ''} · margin <b>${pct(m)}</b>` : '';
   };
   ['rb', 'rl', 'rq', 'rc'].forEach(n => { const el = $('#' + n); if (el) el.oninput = upd; });
   $('#rt').oninput = () => { touched = true; };
@@ -1004,7 +1172,7 @@ function restockDialog(id) {
     await put('products', p);
     const total = num($('#rt').value);
     if (total > 0) { const rec = { id: uid(), productId: p.id, name: p.name, qty: c.units, total, cash: $('#rd').checked, ts, day: dayKey(ts) }; await put('purchases', rec); D.purchases.push(rec); }
-    toast('Stock updated ✔'); render();
+    toast('Stock updated'); render();
     if (p.price && marginOf(p) < settings.targetMargin) {
       const sp = suggestPrice(p.cost);
       setTimeout(() => { if (sp > p.price && confirm(`${p.name}: margin is now ${pct(marginOf(p))} (target ${settings.targetMargin}%). Raise the price from ${money(p.price)} to ${money(sp)}?`)) { p.price = sp; put('products', p).then(render); } }, 300);
@@ -1014,7 +1182,7 @@ function restockDialog(id) {
 
 function expenseDialog(day) {
   day = day || todayKey();
-  openDlg(`<form method="dialog" id="ef"><h3 style="margin-top:0">Add expense</h3>
+  openDlg(`<form method="dialog" id="ef"><h3>Add expense</h3>
     <label>What for? (rent, electricity, fare…)</label><input name="note">
     <label>Amount</label><input name="amount" type="number" inputmode="decimal" step="any" min="0.01" required>
     <label>Date</label><input name="day" type="date" value="${day}" max="${todayKey()}" required>
@@ -1028,7 +1196,7 @@ function expenseDialog(day) {
 }
 
 /* ---------- boot ---------- */
-function netStatus() { $('#net').textContent = navigator.onLine ? 'online' : 'offline · saved on device'; }
+function netStatus() { const on = navigator.onLine; $('#net').classList.toggle('off', !on); $('#net b').textContent = on ? 'Online' : 'Offline · saved on device'; }
 window.addEventListener('online', netStatus); window.addEventListener('offline', netStatus);
 function start() { render(); expiryNotifyOnce(); }
 function fatal(msg) {
