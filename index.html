@@ -226,6 +226,34 @@ summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--brand)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header,nav,.fab,.btn,.chip,.checkout{display:none!important}body{padding:0;background:#fff}.card{box-shadow:none}}
+
+/* centre scan button */
+nav button .ic{width:46px}
+nav button.scanfab{flex:0 0 78px;color:var(--ink);overflow:visible}
+nav button.scanfab .sc{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;display:grid;place-items:center;margin-top:-28px;
+  box-shadow:0 12px 22px -6px rgba(8,90,78,.65),0 0 0 5px var(--bg);transition:transform .12s}
+nav button.scanfab:active .sc{transform:scale(.92)}
+
+/* live scan bill */
+#scan .slive{background:var(--card);color:var(--ink);max-height:42vh;overflow:auto;padding:14px 16px 6px;border-radius:22px 22px 0 0;margin-top:-22px;position:relative;z-index:2}
+#scan .frame{top:26%}
+#scan .frame::after{content:"";position:absolute;left:8px;right:8px;height:2px;border-radius:2px;background:#38d6c0;box-shadow:0 0 14px #38d6c0;animation:scanline 2s ease-in-out infinite}
+@keyframes scanline{0%,100%{top:12%}50%{top:84%}}
+.step button[data-sd]{width:30px;height:30px}
+
+/* receipt */
+.receipt{background:var(--card-2);border-radius:18px;padding:14px 16px}
+.rc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--muted);padding-bottom:10px;border-bottom:1.5px dashed var(--line)}
+.rc-head b{color:var(--ink);font-size:14px}
+.rc-lines{padding:6px 0;max-height:34vh;overflow:auto}
+.rc-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font-size:14px}
+.rc-total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 2px;border-top:1.5px dashed var(--line);color:var(--muted);font-size:13px;font-weight:600}
+.rc-total b{color:var(--ink);font-size:26px;letter-spacing:-.02em}
+.rc-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding-top:6px}
+.rc-row b{color:var(--ink)}
+.rc-check{width:54px;height:54px;border-radius:50%;background:var(--good-bg);color:var(--good);display:grid;place-items:center;margin:0 auto 8px}
+.rc-status{text-align:center;font-weight:700;font-size:17px;margin-bottom:12px}
+.rc-note{display:flex;gap:8px;align-items:center;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -275,6 +303,8 @@ const ICONS = {
   chevL: '<path d="m15 6-6 6 6 6"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>',
   minus: '<path d="M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
 };
@@ -451,14 +481,14 @@ function expiryNotifyOnce() {
 }
 
 /* ---------- shell: nav, routing ---------- */
-const OWNER_TABS = [['home', 'home', 'Today'], ['sell', 'cart', 'Sell'], ['stock', 'box', 'Stock'], ['utang', 'book', 'Utang'], ['svc', 'phone', 'Load'], ['more', 'grid', 'More']];
-const HELPER_TABS = [['sell', 'cart', 'Sell'], ['svc', 'phone', 'Load']];
+const OWNER_TABS = [['home', 'home', 'Today'], ['sell', 'cart', 'Sell'], ['stock', 'box', 'Stock'], ['scan', 'camera', 'Scan'], ['utang', 'book', 'Utang'], ['svc', 'phone', 'Load'], ['more', 'grid', 'More']];
+const HELPER_TABS = [['sell', 'cart', 'Sell'], ['scan', 'camera', 'Scan'], ['svc', 'phone', 'Load']];
 const TAB_OF = { reports: 'more', best: 'more', capital: 'more', count: 'more', losses: 'more', settings: 'more', shop: 'stock', cust: 'utang' };
 function renderNav() {
   const tabs = role === 'helper' ? HELPER_TABS : OWNER_TABS, n = alerts().length + expiring().length, cur = TAB_OF[view] || view;
-  $('#nav').innerHTML = tabs.map(([id, icn, lb]) =>
+  $('#nav').innerHTML = tabs.map(([id, icn, lb]) => id === 'scan' ? `<button data-v="scan" class="scanfab" aria-label="Scan items"><span class="sc">${ic(icn, 26)}</span>${esc(t(lb))}</button>` :
     `<button data-v="${id}" class="${cur === id ? 'on' : ''}"><span class="ic">${ic(icn, 22)}</span>${esc(t(lb))}${id === 'stock' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
-  $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; search = ''; render(); window.scrollTo(0, 0); } };
+  $('#nav').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.v === 'scan') { startScan(); return; } if (b) { view = b.dataset.v; search = ''; render(); window.scrollTo(0, 0); } };
   $('#lockBtn').classList.toggle('hide', !settings.pinHash);
 }
 const VIEWS = {};
@@ -574,6 +604,20 @@ VIEWS.sell = function () {
   };
   $('#scanBtn').onclick = () => openScanner(code => { const m = addByCode(code); return { keep: true, msg: m === null ? 'Unknown barcode ' + code : m }; }, () => VIEWS.sell(), 'Scan items to add to the sale');
 };
+/* ----- Scan-to-bill: scan every item, watch the total build, review, pay ----- */
+function startScan() {
+  if (!('BarcodeDetector' in window)) { view = 'sell'; search = ''; render(); }
+  openScanner(code => { const m = addByCode(code); return { keep: true, msg: m === null ? 'Unknown barcode ' + code : m }; },
+    () => { if (cartLines().length) { view = 'sell'; search = ''; render(); checkoutDialog(); } else render(); },
+    'Scan each item to build the bill', { live: scanPanel });
+}
+function scanPanel() {
+  const lines = cartLines(), total = sum(lines, l => l.amt), count = sum(lines, l => l.q);
+  if (!lines.length) return `<div class="empty" style="padding:14px 0">Point the camera at an item barcode to add it to the bill.</div>`;
+  return `<div class="row sp" style="margin-bottom:4px"><b>${count} item${count > 1 ? 's' : ''}</b><span class="sub">Running bill</span></div>` +
+    [...lines].reverse().map(l => `<div class="rc-line"><div><div>${esc(l.p.name)}</div><div class="sub">${l.q} × ${money(l.p.price)}</div></div><div class="row"><b>${money(l.amt)}</b><div class="step"><button data-sd="-1" data-id="${l.p.id}" aria-label="Remove one">${ic('minus', 14)}</button><button data-sd="1" data-id="${l.p.id}" aria-label="Add one">${ic('plus', 14)}</button></div></div></div>`).join('') +
+    `<div class="rc-total"><span>Total</span><b>${money(total)}</b></div>`;
+}
 function addByCode(code) {
   const p = D.products.find(x => x.barcode && x.barcode === code);
   if (!p) return null;
@@ -587,8 +631,9 @@ function checkoutDialog() {
   const lines = cartLines(); if (!lines.length) return;
   const total = sum(lines, l => l.amt); let mode = 'cash';
   const custs = [...D.customers].sort((a, b) => a.name.localeCompare(b.name));
-  openDlg(`<h3>${esc(t('Total'))} ${money(total)}</h3>
-    <div class="sub">${lines.map(l => `${esc(l.p.name)} × ${l.q} — ${money(l.amt)}`).join('<br>')}</div>
+  openDlg(`<div class="receipt"><div class="rc-head"><b>${esc(t('Total'))}</b><span>${new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></div>
+    <div class="rc-lines">${lines.map(l => `<div class="rc-line"><div><div>${esc(l.p.name)}</div><div class="sub">${l.q} × ${money(l.p.price)}${l.p.bundleQty > 1 && l.q >= l.p.bundleQty ? ' · bundle price' : ''}</div></div><b>${money(l.amt)}</b></div>`).join('')}</div>
+    <div class="rc-total"><span>${lines.length} line${lines.length > 1 ? 's' : ''}</span><b>${money(total)}</b></div></div>
     <div class="two" style="margin-top:12px"><button class="btn" type="button" id="mCash">${ic('cash', 18)}${esc(t('Cash'))}</button><button class="btn alt" type="button" id="mUtang">${ic('book', 18)}${esc(t('Utang'))}</button></div>
     <div id="bxCash"><label>Cash given (to compute change)</label><input id="given" type="number" inputmode="decimal" min="0" step="any"><div id="chg" class="sub" style="font-size:15px;margin-top:6px"></div></div>
     <div id="bxUtang" class="hide"><label>Customer</label><select id="cust"><option value="">Choose…</option>${custs.map(c => `<option value="${c.id}">${esc(c.name)} (owes ${money(balanceOf(c.id))})</option>`).join('')}<option value="__new">+ New customer</option></select>
@@ -604,7 +649,7 @@ function checkoutDialog() {
   };
   $('#cn').onclick = () => dlg.close();
   $('#ok').onclick = async () => {
-    if (mode === 'cash') { await finalizeSale(lines, 'cash', null); return; }
+    if (mode === 'cash') { await finalizeSale(lines, 'cash', null, num($('#given').value)); return; }
     let cid = $('#cust').value;
     if (!cid) { toast('Choose a customer'); return; }
     if (cid === '__new') {
@@ -616,7 +661,7 @@ function checkoutDialog() {
     await finalizeSale(lines, 'utang', cid);
   };
 }
-async function finalizeSale(lines, payType, custId) {
+async function finalizeSale(lines, payType, custId, given = 0) {
   const ts = Date.now(), bid = uid(), crossed = [];
   for (const { p, q, amt } of lines) {
     const wasOk = !isLow(p) && !isOut(p);
@@ -626,9 +671,28 @@ async function finalizeSale(lines, payType, custId) {
     if (wasOk && (isLow(p) || isOut(p))) crossed.push(p);
   }
   cart = {}; search = ''; dlg.close();
+  receiptDialog({ lines, payType, custId, given, ts, low: crossed.map(p => p.name) });
   toast(payType === 'utang' ? `Added to ${custName(custId)}’s utang` : 'Sale recorded');
   if (crossed.length) { setTimeout(() => toast(`${crossed.map(p => p.name).join(', ')} running low`), 2700); notifyLow(crossed); }
   render();
+}
+
+function receiptDialog(r) {
+  const total = sum(r.lines, l => l.amt);
+  const when = new Date(r.ts).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const extra = r.payType === 'utang' ? [['On utang', custName(r.custId)]]
+    : r.given >= total && r.given > 0 ? [['Cash received', money(r.given)], ['Change', money(r.given - total)]] : [['Paid in', 'Cash']];
+  const text = ['StockSense', when, '', ...r.lines.map(l => `${l.p.name}  ${l.q} x ${money(l.p.price)} = ${money(l.amt)}`), '', `Total: ${money(total)}`,
+    ...extra.map(([a, b]) => `${a}: ${b}`), '', 'Salamat po!'].join('\n');
+  openDlg(`<div class="rc-check">${ic('check', 28)}</div><div class="rc-status">${r.payType === 'utang' ? 'Added to utang' : 'Sale recorded'}</div>
+    <div class="receipt"><div class="rc-head"><b>StockSense</b><span>${when}</span></div>
+    <div class="rc-lines">${r.lines.map(l => `<div class="rc-line"><div><div>${esc(l.p.name)}</div><div class="sub">${l.q} × ${money(l.p.price)}</div></div><b>${money(l.amt)}</b></div>`).join('')}</div>
+    <div class="rc-total"><span>${esc(t('Total'))}</span><b>${money(total)}</b></div>
+    ${extra.map(([a, b]) => `<div class="rc-row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
+    ${r.low.length ? `<div class="rc-note">${ic('alert', 16)}<span>Running low: ${esc(r.low.join(', '))}</span></div>` : ''}
+    <div class="row" style="margin-top:16px"><button class="btn" id="rshare" style="flex:1">${ic('share', 18)}Share receipt</button><button class="btn alt" id="rdone">Done</button></div>`);
+  $('#rshare').onclick = () => shareText('Receipt', text);
+  $('#rdone').onclick = () => dlg.close();
 }
 
 /* ----- Stock ----- */
@@ -1040,11 +1104,22 @@ function showLock() {
 $('#lockBtn').onclick = () => { ss.del('ss_role'); role = null; $('#app').innerHTML = ''; showLock(); };
 
 /* ---------- barcode scanner (camera via BarcodeDetector; no library, works offline) ---------- */
-async function openScanner(onCode, onClose, hint) {
+let _ac;
+function beep() {
+  try {
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = _ac.createOscillator(), g = _ac.createGain();
+    o.frequency.value = 1100; g.gain.value = .08; o.connect(g); g.connect(_ac.destination); o.start(); o.stop(_ac.currentTime + .08);
+  } catch { /* sound is optional */ }
+}
+async function openScanner(onCode, onClose, hint, opts = {}) {
   if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) { toast('Camera scanning isn’t supported here. Use a USB/Bluetooth scanner or type the code.'); return; }
   const ov = document.createElement('div'); ov.id = 'scan';
-  ov.innerHTML = `<video playsinline muted></video><div class="frame"></div><div class="bar"><span id="smsg">${esc(hint || 'Point at a barcode')}</span><button class="btn alt" id="sx">Done</button></div>`;
+  ov.innerHTML = `<video playsinline muted></video><div class="frame"></div>${opts.live ? '<div class="slive" id="slive"></div>' : ''}<div class="bar"><span id="smsg">${esc(hint || 'Point at a barcode')}</span><button class="btn ${opts.live ? '' : 'alt'}" id="sx">${opts.live ? 'Review bill' : 'Done'}</button></div>`;
   document.body.appendChild(ov);
+  const paint = () => { if (opts.live) $('#slive', ov).innerHTML = opts.live(); };
+  paint();
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-sd]'); if (b) { cartAdd(b.dataset.id, Number(b.dataset.sd)); paint(); } });
   let stream, stopped = false, lastCode = '', lastAt = 0;
   const close = () => { if (stopped) return; stopped = true; stream?.getTracks().forEach(x => x.stop()); ov.remove(); onClose && onClose(); };
   $('#sx', ov).onclick = close;
@@ -1057,10 +1132,12 @@ async function openScanner(onCode, onClose, hint) {
     try {
       const r = await det.detect(v);
       if (r.length) {
-        const code = r[0].rawValue, now = Date.now();
-        if (code !== lastCode || now - lastAt > 1500) {
-          lastCode = code; lastAt = now; navigator.vibrate?.(50);
+        const code = r[0].rawValue, now = Date.now(), fresh = code !== lastCode || now - lastAt > 900;
+        lastCode = code; lastAt = now;
+        if (fresh) {
+          navigator.vibrate?.(50); beep();
           const res = onCode(code) || {};
+          paint();
           if (res.msg) $('#smsg', ov).textContent = res.msg;
           if (!res.keep) { close(); return; }
         }
